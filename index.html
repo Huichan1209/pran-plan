@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>PRAN 운영 마스터플랜</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=DM+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: 한 장짜리 운영 문서. 맨 위에 요약, 고정 목차 바, 섹션마다 요약 문장 → 표·카드 상세. 영상의 밤하늘 톤(어둡고 차가운 파랑)을 기본으로 한다 */
+:root {
+  --bg: #0a0f1b; --surface: #101a2c; --surface-2: #16233a; --line: #22324e;
+  --fg: #e3ebf6; --muted: #8e9fb9; --accent: #7fd5ec; --accent-2: #b3a6ff;
+  --accent-tint: rgba(127, 213, 236, .12); --accent-2-tint: rgba(179, 166, 255, .14);
+  --good: #72d8aa; --warn: #efc26a; --bad: #f29090;
+  --font-brand: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-body: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --r: 10px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f3f6fb; --surface: #ffffff; --surface-2: #e9eff8; --line: #d2dbe9;
+    --fg: #0f1a2b; --muted: #53647d; --accent: #0a7a9f; --accent-2: #5a47c8;
+    --accent-tint: rgba(10, 122, 159, .09); --accent-2-tint: rgba(90, 71, 200, .09);
+    --good: #1d8457; --warn: #8f6200; --bad: #b13a3a; color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f3f6fb; --surface: #ffffff; --surface-2: #e9eff8; --line: #d2dbe9;
+  --fg: #0f1a2b; --muted: #53647d; --accent: #0a7a9f; --accent-2: #5a47c8;
+  --accent-tint: rgba(10, 122, 159, .09); --accent-2-tint: rgba(90, 71, 200, .09);
+  --good: #1d8457; --warn: #8f6200; --bad: #b13a3a; color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 15.5px/1.7 var(--font-body); -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: anywhere; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { text-wrap: balance; line-height: 1.3; margin: 0; }
+h2 { font-size: 1.55rem; font-weight: 700; letter-spacing: -.01em; }
+h3 { font-size: 1.08rem; font-weight: 600; }
+p { margin: 0; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.label { font: 500 .72rem/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* 머리 */
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3.2rem); padding-bottom: 2.6rem;
+  background: radial-gradient(60% 90% at 82% 30%, var(--accent-tint), transparent 70%), var(--bg); }
+.hero .wrap { position: relative; z-index: 1; display: grid; gap: 1.1rem; }
+.brand { font-family: var(--font-brand); font-style: italic; font-weight: 500; font-size: clamp(3rem, 9vw, 5.6rem); line-height: .9; letter-spacing: -.01em; }
+.hero h1 { font-size: clamp(1.4rem, 3.4vw, 2.1rem); font-weight: 600; }
+.lede { max-width: 64ch; color: var(--muted); font-size: 1.02rem; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .6rem; margin: .6rem 0 0; }
+.facts div { background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--line); border-radius: var(--r); padding: .7rem .85rem; min-width: 0; }
+.facts dt { font: 500 .7rem/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: .2rem 0 0; font-weight: 600; }
+/* 영상 인트로처럼 빛 하나가 왼쪽 → 뒤(흐림) → 오른쪽 → 앞(밝음)으로 돈다 */
+.orbit { --rx: 210px; --ry: 75px; position: absolute; right: -60px; top: 40px; width: calc(2 * var(--rx)); height: calc(2 * var(--ry)); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 50%; transform: rotate(-8deg); opacity: .85; }
+.orbit .cx { position: absolute; left: 50%; top: 50%; animation: ox 4s cubic-bezier(.37, 0, .63, 1) infinite alternate; }
+.orbit .cy { display: block; animation: oy 4s cubic-bezier(.37, 0, .63, 1) -2s infinite alternate; }
+.orbit .comet { display: block; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: var(--fg); box-shadow: 0 0 14px 4px var(--accent); }
+@keyframes ox { from { transform: translateX(calc(-1 * var(--rx))); } to { transform: translateX(var(--rx)); } }
+@keyframes oy { from { transform: translateY(var(--ry)); opacity: 1; } to { transform: translateY(calc(-1 * var(--ry))); opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .orbit .cx, .orbit .cy { animation: none; } .orbit .cx { transform: translateX(calc(-1 * var(--rx))); } }
+@media (max-width: 720px) { .orbit { --rx: 130px; --ry: 48px; right: -80px; top: 16px; opacity: .5; } }
+
+/* 목차 */
+.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toc .wrap { display: flex; align-items: center; gap: .5rem; padding-block: .55rem; }
+.toc-links { display: flex; gap: .3rem; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: thin; padding-right: 1.5rem;
+  -webkit-mask-image: linear-gradient(to right, currentColor calc(100% - 1.5rem), transparent); mask-image: linear-gradient(to right, currentColor calc(100% - 1.5rem), transparent); }
+.toc a { flex: none; font-size: .86rem; color: var(--muted); text-decoration: none; padding: .3rem .65rem; border-radius: 999px; }
+.toc a:hover { color: var(--fg); background: var(--surface-2); }
+.fold-all { flex: none; font: 500 .8rem/1.2 var(--font-body); padding: .4rem .8rem; border-radius: 999px; white-space: nowrap; }
+
+/* 섹션 */
+main section { border-bottom: 1px solid var(--line); scroll-margin-top: 3.2rem; }
+.sec-head { display: grid; gap: .45rem; }
+.sec-head > .label, .sec-desc { display: block; }
+.sec-desc { max-width: 70ch; color: var(--muted); }
+/* 접는 섹션: 제목 줄(summary)을 누르면 열리고 닫힌다. 오른쪽 원 안 꺾쇠가 닫힘(아래)·열림(위)을 보여 준다 */
+.fold > summary { list-style: none; cursor: pointer; position: relative; padding: 1.6rem 3.4rem 1.6rem 0; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::marker { content: ""; }
+.fold > summary::before { content: ""; position: absolute; right: 0; top: 2.77rem; width: 2.3rem; height: 2.3rem; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); transition: border-color .15s, background-color .15s; }
+.fold > summary::after { content: ""; position: absolute; right: 1.02rem; top: 3.53rem; width: .52rem; height: .52rem; border: solid var(--muted); border-width: 0 2px 2px 0; transform-origin: 75% 75%; transform: rotate(45deg); transition: transform .2s ease, border-color .15s; }
+.fold[open] > summary::after { transform: rotate(225deg); }
+.fold > summary:hover h2 { color: var(--accent); }
+.fold > summary:hover::before { border-color: var(--accent); background: var(--accent-tint); }
+.fold > summary:hover::after { border-color: var(--accent); }
+.fold > summary:focus-visible { outline-offset: 4px; border-radius: var(--r); }
+.fold[open] > summary { padding-bottom: 1.3rem; }
+.fold-body { padding-bottom: 2.8rem; }
+.intro { max-width: 72ch; margin-bottom: 1.2rem; }
+@media (prefers-reduced-motion: reduce) { .fold > summary::before, .fold > summary::after { transition: none; } }
+@media print { .fold > summary::before, .fold > summary::after, .fold-all { display: none; } }
+.grid { display: grid; gap: .9rem; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 1rem 1.1rem; min-width: 0; display: grid; gap: .5rem; align-content: start; }
+.card p, .card li { color: color-mix(in srgb, var(--fg) 88%, var(--muted)); }
+ul.plain, ol.plain { margin: 0; padding-left: 1.15rem; display: grid; gap: .3rem; }
+.note { border-left: 3px solid var(--warn); background: var(--surface); padding: .7rem .95rem; border-radius: 0 var(--r) var(--r) 0; font-size: .94rem; }
+.note.info { border-left-color: var(--accent); }
+.tag { display: inline-flex; align-items: center; gap: .25rem; font: 500 .72rem/1 var(--font-mono); padding: .28rem .5rem; border-radius: 6px; white-space: nowrap; }
+.own-f { background: var(--accent-2-tint); color: var(--accent-2); }
+.own-o { background: var(--accent-tint); color: var(--accent); }
+.own-c { border: 1px solid var(--line); color: var(--muted); }
+.ok { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+
+/* 원칙 */
+.principles { counter-reset: p; display: grid; gap: .7rem; }
+.principles li { list-style: none; display: grid; grid-template-columns: 2.2rem 1fr; gap: .6rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: .85rem 1rem; }
+.principles li::before { counter-increment: p; content: counter(p); font: 500 1.4rem/1 var(--font-brand); font-style: italic; color: var(--accent); padding-top: .15rem; }
+.principles b { display: block; margin-bottom: .1rem; }
+
+/* 주간 리듬 */
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .4rem; }
+.day { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: .6rem .5rem; display: grid; gap: .3rem; align-content: start; min-height: 7.2rem; }
+.day .dn { font: 500 .78rem/1 var(--font-mono); color: var(--muted); }
+.day .ev { font-size: .84rem; line-height: 1.35; }
+.day.long { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: linear-gradient(180deg, var(--accent-tint), var(--surface) 70%); }
+.day.short { border-color: color-mix(in srgb, var(--accent-2) 45%, var(--line)); }
+.day.opt { border-style: dashed; }
+@media (max-width: 640px) { .week { grid-template-columns: repeat(2, minmax(0, 1fr)); } .day { min-height: 0; } }
+
+/* 캘린더 */
+.cal-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.cal { display: grid; grid-template-columns: 4.6rem repeat(7, minmax(4.2rem, 1fr)); min-width: 640px; }
+.cal > div { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: .35rem .35rem .45rem; min-height: 3.6rem; display: grid; gap: .2rem; align-content: start; }
+.cal .hd { min-height: 0; font: 500 .74rem/1.2 var(--font-mono); color: var(--muted); text-align: center; padding-block: .45rem; background: var(--surface-2); }
+.cal .wk { font: 500 .72rem/1.3 var(--font-mono); color: var(--muted); background: var(--surface-2); }
+.cal .dt { font: 400 .7rem/1 var(--font-mono); color: var(--muted); }
+.cal .today { box-shadow: inset 0 0 0 2px var(--accent); }
+.cal .past { opacity: .45; }
+.chip { font: 500 .68rem/1.15 var(--font-mono); padding: .18rem .3rem; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip.L { background: var(--accent); color: var(--bg); }
+.chip.S { background: var(--accent-2-tint); color: var(--accent-2); }
+.chip.S2 { border: 1px dashed color-mix(in srgb, var(--accent-2) 60%, transparent); color: var(--accent-2); }
+.chip.S3 { border: 1px solid var(--accent-2); color: var(--accent-2); }
+.chip.R { border: 1px solid var(--line); color: var(--muted); }
+.chip.P { background: var(--surface-2); color: var(--fg); }
+.chip.E { border: 1px solid var(--accent); color: var(--accent); }
+.chip.V { background: var(--accent-2); color: var(--bg); }
+.chip.C { background: var(--good); color: var(--bg); }
+.legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .7rem; font-size: .84rem; color: var(--muted); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: .35rem; }
+
+/* 표 */
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; background: var(--surface); }
+th, td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 .74rem/1.3 var(--font-mono); letter-spacing: .04em; color: var(--muted); background: var(--surface-2); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.grp td { background: color-mix(in srgb, var(--surface-2) 70%, var(--surface)); font-weight: 600; }
+details.more { margin-top: .9rem; }
+details.more > summary { cursor: pointer; color: var(--accent); font-size: .92rem; }
+details.more[open] > summary { margin-bottom: .7rem; }
+.fold-body h3.sub { margin: 1.7rem 0 .65rem; font-size: 1.05rem; }
+#business td.mono { white-space: nowrap; }
+
+/* 흐름 */
+.flow { display: grid; gap: 0; position: relative; }
+.flow li { list-style: none; display: grid; grid-template-columns: 4.4rem 1fr; gap: .8rem; padding: .7rem 0; border-bottom: 1px dashed var(--line); }
+.flow li:last-child { border-bottom: 0; }
+.flow .d { font: 500 .9rem/1.5 var(--font-mono); color: var(--accent); }
+.flow .what { display: grid; gap: .25rem; min-width: 0; }
+.flow .who { display: flex; flex-wrap: wrap; gap: .3rem; }
+
+/* 페르소나 */
+.persona .who { font: 500 .74rem/1.2 var(--font-mono); color: var(--accent); }
+.persona dl { display: grid; grid-template-columns: auto 1fr; gap: .2rem .7rem; margin: 0; font-size: .9rem; }
+.persona dt { color: var(--muted); }
+.persona dd { margin: 0; }
+
+/* 드라이브 */
+.drive { display: grid; gap: .8rem; }
+.linkrow { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: .7rem .8rem; }
+.linkrow code { font: 400 .86rem var(--font-mono); flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; color: var(--fg); }
+.tree { font: 400 .88rem/1.75 var(--font-mono); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: .8rem 1rem; overflow-x: auto; white-space: pre; margin: 0; }
+
+/* 버튼 */
+button { font: 500 .88rem/1 var(--font-body); cursor: pointer; border-radius: 8px; padding: .55rem .85rem; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.btns { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+.toast { font-size: .86rem; color: var(--good); min-height: 1.2em; }
+
+/* 템플릿 폼 */
+.tabs { display: flex; flex-wrap: wrap; gap: .3rem; width: fit-content; max-width: 100%; padding: .3rem; margin-bottom: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.tabs [role="tab"] { border: 0; background: transparent; color: var(--muted); padding: .6rem 1rem; border-radius: 9px; text-align: left; line-height: 1.25; font-weight: 600; }
+.tabs [role="tab"] small { display: block; font-weight: 400; font-size: .74rem; margin-top: .2rem; }
+.tabs [role="tab"]:hover { color: var(--fg); }
+.tabs [role="tab"][aria-selected="true"] { background: var(--accent); color: var(--bg); }
+.tabs [role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+fieldset[hidden] { display: none; }
+.hint.warn { color: var(--warn); }
+.tpl-steps { margin: 0 0 1rem; padding-left: 1.3rem; display: grid; gap: .35rem; font-size: .9rem; max-width: 60rem; }
+.tpl-steps li::marker { color: var(--accent); font-weight: 700; }
+.ai-box { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); padding: .8rem .95rem; margin: 0 0 1rem; display: grid; gap: .55rem; }
+.ai-box p { margin: 0; font-size: .9rem; }
+.ai-box textarea { width: 100%; min-height: 14rem; font: .78rem/1.5 var(--font-mono); background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r); padding: .7rem; resize: vertical; box-sizing: border-box; }
+.tpl { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 900px) { .tpl { grid-template-columns: 1fr; } }
+.form { display: grid; gap: .9rem; }
+.tpl.solo { grid-template-columns: 1fr; }
+.tpl .preview[hidden] { display: none; }
+fieldset { border: 1px solid var(--line); border-radius: var(--r); padding: .8rem .9rem .95rem; margin: 0; display: grid; gap: .6rem; background: var(--surface); min-width: 0; }
+legend { font-weight: 600; padding: 0 .35rem; }
+.row { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+label { display: grid; gap: .25rem; font-size: .82rem; color: var(--muted); min-width: 0; }
+input, textarea, select { font: 400 .92rem/1.45 var(--font-body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: .5rem .6rem; width: 100%; min-width: 0; }
+textarea { resize: vertical; min-height: 2.6rem; }
+.rep { display: grid; gap: .45rem; }
+.rep-item { display: grid; grid-template-columns: 5.2rem 5.2rem minmax(0, 1fr) auto; gap: .4rem; align-items: end; }
+.rep-item.ref { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+.rep-item.obj { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) auto; }
+.color-in { display: flex; gap: .35rem; }
+.color-in input[type="color"] { width: 2.7rem; flex: none; padding: .2rem; cursor: pointer; }
+@media (max-width: 520px) { .rep-item.obj { grid-template-columns: 1fr; } }
+.rep-item button { padding: .5rem .6rem; }
+@media (max-width: 520px) { .rep-item { grid-template-columns: 1fr 1fr; } .rep-item > label:nth-child(3) { grid-column: 1 / -1; } .rep-item.ref { grid-template-columns: 1fr; } }
+.hint { font-size: .8rem; color: var(--muted); }
+.preview { position: sticky; top: 3.6rem; display: grid; gap: .6rem; }
+.preview textarea { min-height: 34rem; font: 400 .86rem/1.6 var(--font-mono); background: var(--surface); white-space: pre-wrap; }
+@media (max-width: 900px) { .preview { position: static; } .preview textarea { min-height: 22rem; } }
+
+/* 체크리스트 */
+.check { display: grid; gap: .45rem; }
+.check label { display: grid; grid-template-columns: auto 1fr auto; gap: .6rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: .6rem .8rem; color: var(--fg); font-size: .93rem; }
+.check input { width: 1.05rem; height: 1.05rem; margin-top: .25rem; accent-color: var(--accent); }
+.check input:checked + span { color: var(--muted); text-decoration: line-through; }
+footer { padding-block: 2.2rem 3rem; color: var(--muted); font-size: .85rem; }
+</style>
+
+<header class="hero">
+  <div class="orbit" aria-hidden="true"><span class="cx"><span class="cy"><span class="comet"></span></span></span></div>
+  <div class="wrap">
+    <p class="label">PRAN(곽동혁) · 채널 운영 계획 · 2026.11.30 작성</p>
+    <div class="brand" aria-hidden="true">PRAN</div>
+    <h1>PRAN 운영 마스터플랜</h1>
+    <p class="lede">미발매곡 20곡을 12주 동안 롱폼 20편과 쇼츠 40~50편으로 공개하고, 매달 한 번 그동안 공개한 곡을 모은 모아듣기와, 20곡이 끝난 뒤 Top 10을 올립니다. 음악은 PRAN(곽동혁)이 직접 만들고, 영상은 코드로 렌더합니다(생성형 AI 실사 영상이 아닙니다). 자주 보는 섹션은 펼쳐 두었고, 나머지는 제목을 누르면 열립니다.</p>
+    <dl class="facts">
+      <div><dt>첫 공개</dt><dd class="mono">12.08 (화) 19:00</dd></div>
+      <div><dt>마지막 신곡 · Top 10</dt><dd class="mono">02.19 · 02.26 (금)</dd></div>
+      <div><dt>롱폼</dt><dd>유튜브만 · 화·금 19:00 · 월 1회 모아듣기</dd></div>
+      <div><dt>쇼츠</dt><dd>12~20초 · 곡마다 A·B(세 플랫폼)·C(인스타·틱톡) · 금요일 곡 D(유튜브, 선택)</dd></div>
+      <div><dt>플랫폼</dt><dd>YouTube(롱폼·쇼츠) · Instagram·TikTok(쇼츠만)</dd></div>
+      <div><dt>채널·핸들</dt><dd class="mono">PRAN · @pran.sound</dd></div>
+    </dl>
+  </div>
+</header>
+
+<nav class="toc" aria-label="목차"><div class="wrap">
+  <div class="toc-links"><a href="#summary">핵심 원칙</a><a href="#calendar">캘린더</a><a href="#flow">곡별 제작 흐름</a><a href="#wbs">WBS</a><a href="#audience">타깃층</a><a href="#global">국내→해외</a><a href="#goals">목표</a><a href="#revenue">예상 수익</a><a href="#rights">저작권·배급</a><a href="#business">사업 확장</a><a href="#live">라이브 방송</a><a href="#drive">드라이브</a><a href="#template">의뢰·피드백 템플릿</a><a href="#risks">리스크</a><a href="#thisweek">이번 주 할 일</a></div>
+  <button type="button" class="fold-all" id="foldAll" hidden>모두 펼치기</button>
+</div></nav>
+
+<main>
+<section id="summary"><div class="wrap">
+  <details class="fold">
+  <summary class="sec-head"><span class="label">01 · 요약</span><h2>운영 핵심 원칙 7가지</h2><span class="sec-desc">매주 같은 리듬으로 올리되 화면은 곡마다 새로 만들고, 국내에서 시작해 해외로 넓힙니다.</span></summary>
+  <div class="fold-body">
+  <ol class="principles">
+    <li><div><b>롱폼은 유튜브에 화·금 19:00, 인스타·틱톡은 쇼츠만</b>유튜브에는 롱폼을 화·금 19:00에 올리고, 곡마다 쇼츠A·B를 다음 날과 그다음 날(화요일 곡은 수·목, 금요일 곡은 토·일)에 세 플랫폼에 올립니다. 금요일 곡은 월요일(D+3)에 쇼츠D를 유튜브에만 1편 더 올릴 수 있습니다(선택). 인스타·틱톡에는 롱폼을 올리지 않고(롱폼 조회수를 유튜브로 모음), 롱폼 날 19:00에 그 두 곳에만 올리는 쇼츠C를 더해 화·수·목, 금·토·일 매일 1편씩 올립니다. 모두 같은 곡의 다른 구간입니다. 월요일에는 지난주 지표를 봅니다. 매달 마지막 롱폼 날은 신곡 대신 모아듣기, 20곡이 끝나면 Top 10입니다.</div></li>
+    <li><div><b>2곡을 미리 완성해 둔다</b>완성본이 공개일보다 2곡 앞서 드라이브에 있어야 합니다. 음원·크레딧·메시지는 배급 리드타임 때문에 공개일 21일 전까지 받습니다(01~08번은 12.02까지 한 번에). 재고가 1곡 아래로 떨어지면 선택 쇼츠부터 쉬고 롱폼 일정을 지킵니다.</div></li>
+    <li><div><b>곡마다 화면을 바꾼다</b>렌더 엔진은 같이 쓰되 주인공 오브제·색·카메라·전환은 곡마다 새로 정합니다. 같은 틀에 곡만 바꾸면 YouTube가 반복 콘텐츠로 보고 수익화를 막을 수 있습니다.</div></li>
+    <li><div><b>음원 발매일 = 롱폼 공개일</b>음원은 공개일 18:00, 영상은 19:00에 공개합니다(배급 일정 때문에 01~04번만 12.18 EP). 첫 업로드 전에 배급사에서 채널 allowlist를 서면으로 받아야 내 곡 때문에 내 영상이 저작권 신고를 받지 않습니다. 쇼츠는 12~20초, 어떤 경우에도 59초를 넘기지 않습니다(1분 넘는 쇼츠에 claim이 걸리면 전 세계에서 차단). 저작권 신청은 유튜브에 영상을 올린 뒤에 합니다(12.01 저작권협회 공식 답변).</div></li>
+    <li><div><b>소리는 친구의 음원만, 영상은 코드로</b>소리는 PRAN의 음원 파일만 쓰고 효과음·다른 음악은 넣지 않습니다. 영상은 코드(three.js)로 렌더하고 곡명·로고·워터마크 등 글자를 넣지 않습니다(곡명·크레딧은 캡션·설명란에). 유료 AI 생성은 따로 요청할 때만 쓰고, 기본은 생성형 AI 없이 만들어 그 점을 설명란에 밝혀 신뢰 포인트로 삼습니다.</div></li>
+    <li><div><b>국내에서 시작하고, 해외는 지표가 부르는 곳으로</b>첫 3개월은 한국 팬 기반을 다지되 영어 제목·글자 없는 화면·전 세계 동시 발매로 처음부터 해외에 열어 둡니다. 해외 조회 비중이 30%를 넘으면 그 나라의 시간대와 언어를 더합니다.</div></li>
+    <li><div><b>숫자로 다음 곡을 정한다</b>매주 월요일 쇼츠 시청 지속률·롱폼 평균 시청 시간·구독 전환을 기록해 다음 곡의 쇼츠 구간과 첫 1초를 고치고, 4주마다 크게 돌아봅니다.</div></li>
+  </ol>
+  </div>
+  </details>
+</div></section>
+
+<section id="calendar"><div class="wrap">
+  <details class="fold" open>
+  <summary class="sec-head"><span class="label">02 · 일정</span><h2>주간 리듬과 12주 업로드 캘린더</h2><span class="sec-desc">신곡 롱폼 20편을 12.08(화)부터 2.19(금)까지 올립니다. 12월·1월의 마지막 롱폼 날(12.29, 1.29)은 신곡 대신 모아듣기, 2.26(금)은 Top 10입니다.</span></summary>
+  <div class="fold-body">
+  <div class="week" aria-label="한 주 리듬">
+    <div class="day short opt"><span class="dn">월</span><span class="ev">쇼츠D (금요일 곡)<br>선택 · 유튜브만</span><span class="ev muted">지난주 지표 리뷰 · 다음 곡 시안 확인</span></div>
+    <div class="day long"><span class="dn">화 19:00</span><span class="ev"><b>롱폼</b> 유튜브<br><b>쇼츠C</b> 인스타·틱톡<br>음원 발매 같은 날</span></div>
+    <div class="day short"><span class="dn">수</span><span class="ev">쇼츠A<br>필수 · 세 플랫폼</span></div>
+    <div class="day short"><span class="dn">목</span><span class="ev">쇼츠B<br>필수 · 다른 구간</span></div>
+    <div class="day long"><span class="dn">금 19:00</span><span class="ev"><b>롱폼</b> 유튜브<br><b>쇼츠C</b> 인스타·틱톡<br>음원 발매 같은 날</span></div>
+    <div class="day short"><span class="dn">토</span><span class="ev">쇼츠A<br>필수 · 세 플랫폼</span></div>
+    <div class="day short"><span class="dn">일</span><span class="ev">쇼츠B<br>필수 · 다른 구간</span></div>
+  </div>
+  <p class="hint" style="margin-top:.6rem">인스타·틱톡에는 롱폼을 올리지 않고(12.01 결정) 롱폼 날에 그 두 곳에만 쇼츠C를 올려, 인스타·틱톡은 주 6편(화·수·목, 금·토·일), 유튜브는 롱폼 2편 + 쇼츠 4~5편입니다. 쇼츠도 처음 4주는 19:00에 올리고, 그 뒤 지표를 보고 12:00이나 21:00을 시험합니다. 19:00(한국)은 유럽 11:00, 태국·인도네시아 17:00, 필리핀 18:00입니다.</p>
+
+  <h3 style="margin:1.6rem 0 .7rem">12주 캘린더</h3>
+  <div class="cal-wrap"><div class="cal" id="cal" role="grid" aria-label="업로드 캘린더"></div></div>
+  <div class="legend">
+    <span><span class="chip L">L02</span> 롱폼 (곡 번호, 유튜브)</span>
+    <span><span class="chip S">S02·A</span> 쇼츠A·B 필수 (D+1·D+2, 세 플랫폼)</span>
+    <span><span class="chip S3">S02·C</span> 쇼츠C 필수 (롱폼 날, 인스타·틱톡만)</span>
+    <span><span class="chip S2">S02·D</span> 쇼츠D 선택 (금요일 곡 D+3, 유튜브만)</span>
+    <span><span class="chip R">↓09</span> 음원·크레딧·메시지 수신 마감 (D−21)</span>
+    <span><span class="chip E">EP 01–04</span> 첫 음원 발매 (그 뒤로는 롱폼 날 18:00)</span>
+    <span><span class="chip C">MIX 1</span> 모아듣기·Top 10 (신곡 대신)</span>
+    <span><span class="chip V">LIVE</span> 작곡 라이브 21:00 (20곡 공개 뒤, 팔로워가 모이면 시작)</span>
+    <span><span class="chip P">준비</span> 준비 주간</span>
+  </div>
+  <details class="more"><summary>날짜 표 보기 (신곡 20 + 모아듣기 2 + Top 10)</summary>
+    <div class="tbl-wrap"><table id="songTable"><thead><tr><th>곡</th><th>롱폼 (유튜브) · 쇼츠C (인스타·틱톡)</th><th>쇼츠A</th><th>쇼츠B</th><th>쇼츠D (금 곡 선택, 유튜브)</th><th>음원·메시지 수신 (D−21)</th><th>배급 등록 (D−19)</th><th>음원 발매·상태</th></tr></thead><tbody></tbody></table></div>
+  </details>
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card"><span class="label">월 1회 · 12.29 · 1.29</span><h3>모아듣기 (신곡 대신)</h3><ul class="plain">
+      <li>회차마다 지난 회차 뒤에 나온 곡만 모읍니다(Vol.1 = 01~06, Vol.2 = 07~14). 같은 곡을 되풀이하지 않아야 YouTube 반복 콘텐츠 정책에 걸리지 않습니다.</li>
+      <li>이미 올린 롱폼을 2초 크로스페이드로 잇고 새 인트로·아웃트로(5초)를 붙입니다. 소리는 친구 음원만 씁니다.</li>
+      <li>제목 예: <span class="mono">PRAN — 모아듣기 Vol.1 · winter 2026 (6 songs)</span>. 설명란에 챕터(곡명·시각), 고정 댓글에 곡별 음원 링크를 둡니다. 배급은 하지 않습니다(이미 발매된 곡).</li>
+      <li>다음 날 쇼츠 자리에 12~20초 하이라이트를 올릴 수 있습니다(선택).</li>
+      <li>시청 시간이 크게 늘어 YPP 8,000시간 기준에 직접 도움이 됩니다.</li>
+    </ul></div>
+    <div class="card"><span class="label">20곡 뒤 · 2.26</span><h3>Top 10</h3><ul class="plain">
+      <li>20곡을 모두 올린 뒤 곡마다 공개 후 7일 지표(조회수, 평균 시청률, 공유·저장, 스트리밍 수)로 상위 10곡을 고릅니다. 늦게 나온 곡이 불리하지 않게 모두 같은 7일 기준입니다.</li>
+      <li>순서는 순위가 아니라 듣기 좋은 흐름(분위기·BPM)으로 짜고, 설명란 챕터에 순위를 적습니다.</li>
+      <li>일정: 2.19 마지막 신곡 → 2.23까지 선정·편집 → 2.26(금) 19:00 공개. 2.23(화)은 롱폼 없이 쇼츠·커뮤니티만 올립니다.</li>
+    </ul></div>
+  </div>
+  <p class="note info" style="margin-top:1rem">01번 <b>Take to us</b>는 롱폼 6차(4K 3840×2160 60fps)와 쇼츠 2편(PRAN이 고른 0:31~0:47, 0:47~1:03)이 완성돼 드라이브 <span class="mono">01_Take to us</span> 안 <span class="mono">롱폼 6차</span>, <span class="mono">쇼츠A v1 (0분31초~0분47초)</span>, <span class="mono">쇼츠B v2 (0분47초~1분03초)</span> 폴더에 있습니다(쇼츠B는 12.01 피드백으로 48초 전 깜빡임·암전을 롱폼과 같게 고친 v2). 56초 버전은 쓰지 않습니다. <b>12.08(화) 인스타·틱톡에 올릴 쇼츠C</b>가 더 필요해, 구간을 <a href="#template">쇼츠 구간</a> 탭으로 보내 주세요(비워 두면 Claude가 고릅니다). 지금 소리는 데모 인스트(mp3)라, 최종 마스터 음원이 따로 있으면 받아서 다시 분석·렌더합니다(약 30분).</p>
+  </div>
+  </details>
+</div></section>
+
+<section id="flow"><div class="wrap">
+  <details class="fold" open>
+  <summary class="sec-head"><span class="label">03 · 곡 1개 제작 흐름</span><h2>음원 수신부터 지표 기록까지 (D−21 → D+7)</h2><span class="sec-desc">D는 롱폼 공개일이고, 곡 2개가 3~4일 간격으로 겹쳐 돌아갑니다. 담당: <span class="tag own-f">친구</span> PRAN(곽동혁), <span class="tag own-o">운영</span> 업로드·소통, <span class="tag own-c">Claude</span> Claude Code 제작.</span></summary>
+  <div class="fold-body">
+  <ol class="flow">
+    <li><span class="d">D−21</span><div class="what"><b>음원·크레딧·메시지 보내기</b><span class="muted">마스터 음원(WAV 권장)과 레퍼런스 릴스·쇼츠 2~5개를 드라이브 <span class="mono">00_받은 음원/곡번호_제목</span> 폴더(번호를 정하기 전이면 제목만)에 올리고, 아래 <a href="#template">의뢰 메시지 템플릿</a>을 채워 카톡으로 보냅니다. 배급에 2~3주가 걸려 21일 전이 마감입니다.</span><div class="who"><span class="tag own-f">친구</span></div></div></li>
+    <li><span class="d">D−20</span><div class="what"><b>분석과 커버 이미지</b><span class="muted">BPM·드롭·구간·소리의 좌우·앞뒤 움직임을 재고, 곡 컨셉의 첫 장면으로 음원 사이트용 커버(3000×3000)를 렌더합니다.</span><div class="who"><span class="tag own-c">Claude</span></div></div></li>
+    <li><span class="d">D−19</span><div class="what"><b>RouteNote에 발매 등록</b><span class="muted">발매일은 롱폼 공개일 18:00(서울)입니다. 곡 정보·크레딧·커버를 넣고 채널 allowlist 적용을 확인합니다. Spotify 피칭 여부도 정합니다(주 1곡).</span><div class="who"><span class="tag own-f">친구</span><span class="tag own-o">운영</span></div></div></li>
+    <li><span class="d">D−12</span><div class="what"><b>컨셉 시안</b><span class="muted">메시지의 구간별 요청으로 컨셉을 정리하고 정지 컷 12장 시안을 만듭니다. 주인공 오브제·색·카메라·전환은 곡마다 새로 정합니다.</span><div class="who"><span class="tag own-c">Claude</span></div></div></li>
+    <li><span class="d">D−10</span><div class="what"><b>시안 피드백 (1차)</b><span class="muted">정지 컷 시트를 보고 방향을 정합니다. 이 단계의 수정은 비용이 거의 들지 않습니다.</span><div class="who"><span class="tag own-f">친구</span><span class="tag own-o">운영</span></div></div></li>
+    <li><span class="d">D−8</span><div class="what"><b>롱폼 렌더와 검수</b><span class="muted">롱폼은 먼저 가로 1080p 60fps 검토판으로 렌더하고 프레임을 뽑아 확인한 뒤 드라이브 곡 폴더 안 <span class="mono">롱폼 1차</span> 폴더에 올립니다. 피드백으로 고쳐 최종 확정되면 4K(3840×2160) 60fps로 다시 렌더해 올립니다. 의뢰에 따로 적지 않았다면 이때는 롱폼만 만듭니다.</span><div class="who"><span class="tag own-c">Claude</span></div></div></li>
+    <li><span class="d">D−6</span><div class="what"><b>롱폼 확인과 쇼츠 구간 (수정 1회)</b><span class="muted">드라이브에서 롱폼을 보고 고칠 점은 <a href="#template">결과물 피드백</a>, 쇼츠로 쓸 구간은 <a href="#template">쇼츠 구간</a> 탭으로 한 번에 보냅니다. 구간마다 12~20초, 곡마다 3곳(쇼츠A·B·C)이고 금요일 곡은 쇼츠D 1곳을 더할 수 있습니다(선택).</span><div class="who"><span class="tag own-f">친구</span></div></div></li>
+    <li><span class="d">D−4</span><div class="what"><b>수정 반영, 쇼츠 렌더, 업로드 자료</b><span class="muted">롱폼을 다시 렌더하고 받은 구간으로 세로 쇼츠를 렌더해, 드라이브에 새 버전 폴더(<span class="mono">롱폼 2차</span>, <span class="mono">쇼츠A v1 (0분31초~0분47초)</span> 등)로 올립니다. 제목·설명(한/영)·태그·썸네일·고정 댓글 초안을 만듭니다.</span><div class="who"><span class="tag own-c">Claude</span></div></div></li>
+    <li><span class="d">D−2</span><div class="what"><b>세 플랫폼 예약</b><span class="muted">YouTube Studio(롱폼, 쇼츠A·B·D), Meta Business Suite(릴스: 쇼츠C·A·B), TikTok Studio 웹(쇼츠C·A·B)에 예약합니다. 유튜브 쇼츠에는 롱폼을 '관련 동영상'으로 연결합니다. 롱폼은 유튜브에만 4K로 올리고, 인스타는 '최고 화질로 업로드', 틱톡은 고화질 업로드를 켭니다(두 곳은 1080p가 상한).</span><div class="who"><span class="tag own-o">운영</span></div></div></li>
+    <li><span class="d">D 19:00</span><div class="what"><b>18:00 음원 발매 → 19:00 유튜브 롱폼 · 인스타·틱톡 쇼츠C</b><span class="muted">인스타·틱톡에는 롱폼 대신 그 두 곳에만 올리는 쇼츠C를 같은 시각에 올립니다(롱폼 조회수는 유튜브로 모음). 공개 직후 1시간은 댓글에 답하고, 고정 댓글과 커뮤니티 탭·스토리로 알립니다. 설명란과 고정 댓글에 음원 링크를 넣습니다.</span><div class="who"><span class="tag own-o">운영</span><span class="tag own-f">친구</span></div></div></li>
+    <li><span class="d">D+1~3</span><div class="what"><b>쇼츠 공개</b><span class="muted">D+1·D+2에 쇼츠A·B(같은 곡의 다른 구간, 12~20초)를 1편씩 Shorts·Reels·TikTok에 똑같이 올리고 캡션만 플랫폼에 맞게 바꿉니다(영어+한국어). 금요일 곡은 D+3(월)에 쇼츠D를 유튜브에만 1편 더 올릴 수 있습니다(선택).</span><div class="who"><span class="tag own-o">운영</span></div></div></li>
+    <li><span class="d">D+1</span><div class="what"><b>저작권 신청 (핵심곡)</b><span class="muted">저작권 신청은 유튜브에 영상을 올린 뒤에 합니다(12.01 PRAN이 문의한 저작권협회의 공식 답변). 침해가 생기기 전에 등록해야 법정손해배상을 청구할 수 있으니 공개 다음 날 바로 냅니다(cros.or.kr, 곡당 23,600원, 처리 7일).</span><div class="who"><span class="tag own-f">친구</span></div></div></li>
+    <li><span class="d">D+7</span><div class="what"><b>지표 기록</b><span class="muted">조회수, 시청 지속률, 구독·팔로우 전환, 저장·공유를 시트에 적고 다음 곡 연출에 반영합니다.</span><div class="who"><span class="tag own-o">운영</span><span class="tag own-c">Claude</span></div></div></li>
+  </ol>
+  </div>
+  </details>
+</div></section>
+
+<section id="wbs"><div class="wrap">
+  <details class="fold">
+  <summary class="sec-head"><span class="label">04 · WBS</span><h2>작업 분류 체계</h2><span class="sec-desc">준비 1주, 곡별 제작 20회, 모아듣기·Top 10 3회, 매주 성장 운영, 조건이 되면 수익화로 나눕니다.</span></summary>
+  <div class="fold-body">
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>코드</th><th>작업</th><th>담당</th><th>기간</th><th>산출물</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td class="mono">1</td><td colspan="4">준비 (이번 주)</td></tr>
+      <tr><td class="mono">1.1</td><td>채널 개설·브랜딩: YouTube 핸들, 배너·프로필, 소개글(영/한), IG 프로페셔널(음악가), TikTok 계정</td><td><span class="tag own-o">운영</span> <span class="tag own-c">Claude</span></td><td class="mono">12.01–12.04</td><td>세 채널 프로필 완성</td></tr>
+      <tr><td class="mono">1.2</td><td>배급·저작권 준비: RouteNote 가입·W-8BEN, 채널 allowlist 요청, 01~08번 일괄 제출 (저작권 신청은 곡마다 유튜브 공개 뒤)</td><td><span class="tag own-f">친구</span> <span class="tag own-o">운영</span></td><td class="mono">12.01–12.02</td><td>allowlist 서면 확인, 발매 예약 8곡</td></tr>
+      <tr><td class="mono">1.3</td><td>제작 엔진 정리: 곡별 설정(팔레트·오브제·전환)만 바꾸는 장면 템플릿, 쇼츠 구간 자동 추출, 썸네일 컷</td><td><span class="tag own-c">Claude</span></td><td class="mono">12.01–12.05</td><td>곡 설정 파일 1개로 롱폼·쇼츠 생산</td></tr>
+      <tr><td class="mono">1.4</td><td>운영 도구: 드라이브 폴더, 메시지 템플릿, 업로드 체크리스트, 지표 시트</td><td><span class="tag own-o">운영</span></td><td class="mono">12.01–12.03</td><td>이 페이지, 지표 시트</td></tr>
+      <tr><td class="mono">1.5</td><td>재고 확보: 02~08번 음원 수신, 02·03번 제작</td><td><span class="tag own-f">친구</span> <span class="tag own-c">Claude</span></td><td class="mono">12.01–12.07</td><td>02·03번 완성본</td></tr>
+      <tr class="grp"><td class="mono">2</td><td colspan="4">곡별 제작 (20회 반복, 곡마다 D−21 → D+7)</td></tr>
+      <tr><td class="mono">2.1</td><td>곡 1개 제작: 수신 → 분석·커버 → 배급 등록 → 시안·피드백 → 롱폼 렌더·검수 → 롱폼 확인·쇼츠 구간 받기 → 수정 반영·쇼츠 렌더 → 제목·설명·태그·썸네일·예약 → 공개·댓글 응대·저작권 신청(핵심곡)·지표 기록. 단계별 날짜·담당은 <a href="#flow">03 제작 흐름</a></td><td><span class="tag own-f">친구</span> <span class="tag own-o">운영</span> <span class="tag own-c">Claude</span></td><td class="mono">D−21 – D+7</td><td>곡 폴더, 커버·발매 예약, prompt.md·시안 시트, 롱폼 1·쇼츠 3~4, 세 플랫폼 예약, 지표 시트 한 줄</td></tr>
+      <tr class="grp"><td class="mono">3</td><td colspan="4">모아듣기·Top 10 (신곡 대신, 12.29 · 1.29 · 2.26)</td></tr>
+      <tr><td class="mono">3.1</td><td>구성: 곡 순서·전환, 제목·챕터. Top 10은 곡마다 공개 후 7일 지표로 선정</td><td><span class="tag own-o">운영</span> <span class="tag own-f">친구</span></td><td class="mono">D−7</td><td>구성표</td></tr>
+      <tr><td class="mono">3.2</td><td>이어붙이기 렌더: 기존 롱폼을 크로스페이드로 잇고 인트로·아웃트로를 붙임(챕터는 설명란, 도구 <span class="mono">sfv/compile.py</span>, 12월 중 한 번 만듦)</td><td><span class="tag own-c">Claude</span></td><td class="mono">D−5</td><td>모아듣기 영상</td></tr>
+      <tr><td class="mono">3.3</td><td>썸네일·설명(챕터 시각)·고정 댓글, 자동 검수, 예약. 다음 날 하이라이트 쇼츠(선택)</td><td><span class="tag own-c">Claude</span> <span class="tag own-o">운영</span></td><td class="mono">D−4 – D−2</td><td>예약 완료</td></tr>
+      <tr class="grp"><td class="mono">4</td><td colspan="4">성장 운영 (매주)</td></tr>
+      <tr><td class="mono">4.1</td><td>월요일 지표 리뷰: 쇼츠 시청 지속률·스와이프율, 롱폼 평균 시청 시간, 구독 전환</td><td><span class="tag own-o">운영</span> <span class="tag own-c">Claude</span></td><td class="mono">매주 월</td><td>다음 곡 수정 사항 3개</td></tr>
+      <tr><td class="mono">4.2</td><td>실험: 쇼츠 구간·첫 1초·캡션·업로드 시간</td><td><span class="tag own-c">Claude</span></td><td class="mono">매주</td><td>실험 기록</td></tr>
+      <tr><td class="mono">4.3</td><td>커뮤니티: 고정 댓글 질문, 댓글 답장, 비슷한 아티스트·비주얼 작가와 교류</td><td><span class="tag own-f">친구</span> <span class="tag own-o">운영</span></td><td class="mono">매일 10분</td><td>댓글 응답률</td></tr>
+      <tr><td class="mono">4.4</td><td>4주 회고: 잘 된 곡·포맷 정리, 남은 곡 순서 조정, 지역 지표로 확장 단계 판단</td><td><span class="tag own-f">친구</span> <span class="tag own-o">운영</span> <span class="tag own-c">Claude</span></td><td class="mono">1.04 · 2.01 · 3.01</td><td>회고 메모</td></tr>
+      <tr><td class="mono">4.5</td><td>작곡 라이브: 20곡 공개가 끝나고 팔로워가 충분히 모인 뒤 시작(12.01 결정). YouTube Live 주 1회, 방송마다 쇼츠 3~5개 추출. 기준을 채우면 치지직 동시 송출</td><td><span class="tag own-f">친구</span> <span class="tag own-o">운영</span></td><td class="mono">토 21:00 (2.27~ 후보)</td><td>라이브 다시보기, 쇼츠</td></tr>
+      <tr class="grp"><td class="mono">5</td><td colspan="4">수익화·사업 (조건을 채우면)</td></tr>
+      <tr><td class="mono">5.1</td><td>YouTube 파트너 프로그램 신청</td><td><span class="tag own-o">운영</span></td><td class="mono">조건 충족 시</td><td>수익 창출 승인</td></tr>
+      <tr><td class="mono">5.2</td><td>TikTok·Instagram 수익 기능 신청</td><td><span class="tag own-o">운영</span></td><td class="mono">조건 충족 시</td><td>승인</td></tr>
+      <tr><td class="mono">5.3</td><td>굿즈·디지털 상품 시범 판매</td><td><span class="tag own-f">친구</span> <span class="tag own-o">운영</span> <span class="tag own-c">Claude</span></td><td class="mono">팔로워 1만 전후</td><td>첫 상품</td></tr>
+      <tr><td class="mono">5.4</td><td>실물 음반·펀딩·공연</td><td><span class="tag own-f">친구</span> <span class="tag own-o">운영</span></td><td class="mono">팔로워 5만 전후</td><td>펀딩 페이지</td></tr>
+    </tbody>
+  </table></div>
+  </div>
+  </details>
+</div></section>
+
+<section id="audience"><div class="wrap">
+  <details class="fold">
+  <summary class="sec-head"><span class="label">05 · 타깃층</span><h2>누구에게 보여 줄 것인가</h2><span class="sec-desc">핵심은 감성 일렉트로닉을 듣고 화면 연출에도 반응하는 18~34세입니다. 국내 두 층으로 기반을 만들고 해외 두 층으로 넓힙니다.</span></summary>
+  <div class="fold-body">
+  <div class="grid g2">
+    <article class="card persona"><span class="who">1단계 핵심 · 국내</span><h3>한국 인디·사클 세대</h3><p>국내 인디 일렉트로닉을 찾아 듣는 20대입니다. 아티스트와 가까운 소통을 좋아하고, 공연이 생기면 가장 먼저 옵니다.</p><dl><dt>지역</dt><dd>한국 (서울·수도권)</dd><dt>플랫폼</dt><dd>YouTube Shorts, Instagram</dd><dt>통하는 것</dt><dd>한국어 캡션, 작업기, 공연·굿즈 소식</dd></dl></article>
+    <article class="card persona"><span class="who">1단계 · 국내 일상</span><h3>공부·밤 드라이브 리스너</h3><p>집중하거나 쉬려고 음악을 트는 18~29세 학생·직장인입니다. 한 번 맞으면 재생목록째 오래 듣습니다.</p><dl><dt>지역</dt><dd>한국 · 동남아</dd><dt>플랫폼</dt><dd>YouTube 재생목록, YouTube Music</dd><dt>통하는 것</dt><dd>어둡고 차분한 화면, 곡별 재생목록, 나중에 긴 루프 버전</dd></dl></article>
+    <article class="card persona"><span class="who">확장 핵심 · 해외</span><h3>nurture 세대 리스너</h3><p>Porter Robinson, Madeon, ODESZA, Illenium을 듣는 20~34세입니다. 위로와 해방감을 주는 곡에 긴 사연 댓글을 남기고 반복해서 듣습니다.</p><dl><dt>지역</dt><dd>유럽·북미·동남아 · 한국</dd><dt>플랫폼</dt><dd>YouTube 롱폼, Spotify</dd><dt>통하는 것</dt><dd>드롭에서 열리는 순간, 곡마다 감정 하나, 댓글 의식(새해·기념일)</dd></dl></article>
+    <article class="card persona"><span class="who">확장 엔진 · 전 세계</span><h3>비주얼 루프를 즐기는 사람</h3><p>오디오에 반응하는 3D, 만족감 주는 루프, 크리에이티브 코딩 영상을 저장·공유하는 18~30세입니다. 쇼츠 조회의 대부분을 만듭니다.</p><dl><dt>지역</dt><dd>전 세계 (언어 장벽 낮음)</dd><dt>플랫폼</dt><dd>Reels, TikTok, Shorts</dd><dt>통하는 것</dt><dd>0초부터 중앙의 빛, 첫·끝 프레임이 이어지는 루프, 제작 과정 공개</dd></dl></article>
+  </div>
+  <div class="tbl-wrap" style="margin-top:1rem"><table>
+    <thead><tr><th>플랫폼</th><th>역할 (1단계 → 2~3단계)</th><th>주 대상</th><th>운영 포인트</th></tr></thead>
+    <tbody>
+      <tr><td>YouTube 롱폼</td><td>팬이 머무는 집 → 그대로, 번역 제목·CC 자막 추가</td><td>nurture 세대, 공부·드라이브 리스너</td><td>곡마다 재생목록, 설명란에 크레딧·음원 링크·"no AI visuals", 첫 10초에 곡의 가장 좋은 장면</td></tr>
+      <tr><td>YouTube Shorts</td><td>국내 유입 1순위 → 반응 국가 시간대 예약</td><td>한국 인디 세대, 루프 팬</td><td>롱폼을 관련 동영상으로 연결, 12~20초, 제목·캡션에 시리즈 번호(#02/20)</td></tr>
+      <tr><td>Instagram Reels</td><td>국내 인디 씬·협업 창구 → 해외 확산, 해외 브랜드·크리에이터 협업</td><td>한국 인디 세대, 루프 팬</td><td>워터마크 없는 원본 업로드, 영어 캡션 먼저, 스토리로 공개 알림</td></tr>
+      <tr><td>TikTok</td><td>보조(국내 이용률 낮음) → 동남아·유럽 확장 엔진</td><td>루프 팬(동남아·유럽)</td><td>배급 후 공식 사운드로 연결, 댓글 답장 영상</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note" style="margin-top:1rem"><b>피할 것:</b> K-팝 팬덤 콘텐츠와 경쟁하지 않고, 다른 사람의 유행 음원은 쓰지 않습니다.</p>
+  </div>
+  </details>
+</div></section>
+
+<section id="global"><div class="wrap">
+  <details class="fold">
+  <summary class="sec-head"><span class="label">06 · 확장</span><h2>국내에서 시작해 해외로 넓히는 3단계</h2><span class="sec-desc">한국에서 팬 기반을 다지면서 처음부터 해외에 열어 두고, 지표가 반응하는 나라부터 시간대와 언어를 더합니다. 단계는 날짜가 아니라 기준을 채우면 넘어갑니다.</span></summary>
+  <div class="fold-body">
+  <div class="grid g3">
+    <article class="card"><span class="label">1단계 · 12월~2월 · 20곡 기간</span><h3>국내 기반 다지기</h3><ul class="plain">
+      <li>YouTube 쇼츠(한국 이용률 1위)와 Instagram(국내 인디 씬)에 집중합니다. 캡션은 한국어 먼저, 영어 한 줄을 붙입니다.</li>
+      <li>멜론·지니·벅스·FLO에 동시 발매하고, 국내 피칭은 RouteNote 한국팀에 문의합니다.</li>
+      <li>국내 인디·일렉트로닉 프로듀서와 비주얼 작가에게 댓글·리포스트·합작으로 먼저 다가갑니다.</li>
+      <li>댓글은 한국어로, 외국어 댓글은 그 언어로 답합니다(Claude가 번역 초안 작성).</li>
+    </ul><p class="note info" style="margin-top:.3rem"><b>다음 단계 기준:</b> 4주 연속 일정을 지켰고, 해외 조회 비중이 30%를 넘거나 해외에서 1만 회 넘은 쇼츠가 나왔을 때</p></article>
+    <article class="card"><span class="label">2단계 · 3월~5월</span><h3>해외 테스트</h3><ul class="plain">
+      <li>매주 상위 5개국과 나라별 시청 지속률을 기록해 반응하는 나라를 찾습니다.</li>
+      <li>반응하는 나라의 저녁에 쇼츠 일부를 예약합니다(유럽 20:00 = 한국 04:00, 동남아 20:00 = 한국 21:00~22:00).</li>
+      <li>YouTube 번역 기능으로 제목·설명은 영어를 기본으로 두고 한국어와 반응 국가 언어를 더하며, CC 자막 파일도 붙입니다.</li>
+      <li>해외 인디 일렉트로닉 플레이리스트·블로그에 곡을 보내고, 해외 프로듀서·비주얼 작가와 리믹스나 비주얼을 교환합니다.</li>
+    </ul><p class="note info" style="margin-top:.3rem"><b>다음 단계 기준:</b> 한 나라가 4주 연속 상위 3위 안에 있으면 그 나라를 집중 시장으로 정함</p></article>
+    <article class="card"><span class="label">3단계 · 6월~12월</span><h3>집중 시장 키우기</h3><ul class="plain">
+      <li>집중 시장 1~2곳의 언어로 고정 댓글과 커뮤니티 글을 쓰고, 그 시간대에 YouTube 라이브를 합니다.</li>
+      <li>해외 배송 굿즈(Fourthwall, 마플샵 해외 배송)와 Bandcamp를 엽니다.</li>
+      <li>해외 관계자가 오는 국내 쇼케이스·지원 사업(한국콘텐츠진흥원 뮤콘(MU:CON), 잔다리페스타 등)은 해마다 공고를 확인합니다.</li>
+      <li>해외 매체, 플레이리스트 큐레이터, 싱크 퍼블리셔에 직접 연락합니다.</li>
+    </ul><p class="note info" style="margin-top:.3rem"><b>그다음 기준:</b> 해외 팔로워 비중이 50%를 넘고 집중 시장의 월 스트림이 3개월 연속 늘면 해외 공연을 검토함</p></article>
+  </div>
+  <h3 style="margin:1.6rem 0 .7rem">처음부터 해외에 열어 두는 것 (1단계부터 적용)</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>항목</th><th>이렇게 합니다</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td>이름</td><td>곡 제목은 영어로, 활동명 PRAN과 핸들 <span class="mono">@pran.sound</span>는 세 플랫폼에서 똑같이 씁니다. 음원 사이트에는 새 아티스트 프로필로 발매하고(해외 동명 작곡가 pran과 분리), 링크는 항상 @pran.sound로 겁니다.</td><td>Spotify 크레딧을 보고 YouTube로 넘어온 사람이 이름과 핸들 하나로 찾습니다.</td></tr>
+      <tr><td>화면</td><td>영상에는 글자를 넣지 않고(01 원칙 5), 곡명·크레딧은 캡션과 설명란이 맡습니다.</td><td>빛과 소리는 언어 없이 통합니다(쇼츠 상위 영상의 공통점).</td></tr>
+      <tr><td>제목·설명</td><td>제목은 <span class="mono">PRAN - take to us (Official Visualizer)</span>처럼, 설명란은 첫 줄 영어·다음 줄 한국어로 씁니다.</td><td>검색·추천이 언어를 가리지 않게 합니다.</td></tr>
+      <tr><td>발매</td><td>RouteNote로 국내 음원 사이트와 해외 DSP에 같은 날 발매합니다.</td><td>해외 반응이 오면 들을 곳이 이미 있어야 합니다.</td></tr>
+      <tr><td>시간</td><td>한국 19:00은 동남아 17~18시, 일본 19시, 유럽 11시, 미국 동부 05시입니다. 1단계는 이 시간 하나로 가고, 유럽·미국은 2단계에서 따로 시험합니다.</td><td>국내 저녁과 동남아 퇴근 시간을 함께 잡습니다.</td></tr>
+      <tr><td>소개</td><td>프로필과 설명란에 "K-indie electronic from Seoul · visuals rendered in code"를 넣습니다.</td><td>K-컬처에 대한 해외 관심을 끌고, AI 영상·해외 동명 작곡가와 구분됩니다.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="card" style="margin-top:1rem"><h3>매주 보는 지역 지표</h3><ul class="plain">
+      <li>YouTube 분석: 지역별 조회·시청 시간, 상위 5개국, 국가별 구독 전환</li>
+      <li>TikTok·Instagram: 팔로워 상위 국가, 게시물별 국가 분포</li>
+      <li>Spotify for Artists: 청취 도시 상위 5곳, 플레이리스트 유입</li>
+      <li>4주 회고 때 단계를 넘어갈지 정합니다(WBS 4.4).</li>
+    </ul></div>
+  </div>
+  </details>
+</div></section>
+
+<section id="goals"><div class="wrap">
+  <details class="fold">
+  <summary class="sec-head"><span class="label">07 · 목표</span><h2>기간별 목표 (보수적 · 낙관적)</h2><span class="sec-desc">실제 데이터에 맞춘 보수·낙관 두 추정입니다. 첫 4주 지표를 보고 어느 쪽에 가까운지 판단합니다.</span></summary>
+  <div class="fold-body">
+  <ul class="plain intro">
+    <li><b>보수</b>: 2025년 신규 채널 44.8만 개의 중앙값 수준, 쇼츠 한 편에 약 1,300회</li>
+    <li><b>낙관</b>: 3개월 차부터 한 편에 1만~5만 회, 2~3개월마다 100만 회 영상이 한 편씩</li>
+  </ul>
+  <div class="grid g2">
+    <figure class="card" style="margin:0">
+      <h3>세 플랫폼 팔로워 합계</h3>
+      <svg viewBox="0 0 540 250" role="img" aria-label="팔로워 합계 추정. 보수: 1개월 105, 3개월 330, 6개월 740, 12개월 1,650. 낙관: 500, 4,600, 21,000, 80,000. 세로축은 로그 눈금." style="width:100%;height:auto;display:block">
+        <g font-family="DM Mono, monospace" font-size="11" fill="var(--muted)">
+          <line x1="60" x2="510" y1="202.67" y2="202.67" stroke="var(--line)"/><text x="52" y="206.5" text-anchor="end">100</text>
+          <line x1="60" x2="510" y1="145.12" y2="145.12" stroke="var(--line)"/><text x="52" y="149" text-anchor="end">1천</text>
+          <line x1="60" x2="510" y1="87.56" y2="87.56" stroke="var(--line)"/><text x="52" y="91.4" text-anchor="end">1만</text>
+          <line x1="60" x2="510" y1="30" y2="30" stroke="var(--line)"/><text x="52" y="33.8" text-anchor="end">10만</text>
+          <text x="60" y="238" text-anchor="middle">1개월</text><text x="140" y="238" text-anchor="middle">3개월</text><text x="260" y="238" text-anchor="middle">6개월</text><text x="500" y="238" text-anchor="middle">12개월</text>
+        </g>
+        <polyline points="60,162.44 140,106.97 260,69.01 500,35.58" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+        <polyline points="60,201.45 140,172.83 260,152.64 500,132.6" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-dasharray="5 4"/>
+        <g fill="var(--accent)"><circle cx="60" cy="162.44" r="3.5"/><circle cx="140" cy="106.97" r="3.5"/><circle cx="260" cy="69.01" r="3.5"/><circle cx="500" cy="35.58" r="4.5"/></g>
+        <g fill="var(--accent-2)"><circle cx="60" cy="201.45" r="3"/><circle cx="140" cy="172.83" r="3"/><circle cx="260" cy="152.64" r="3"/><circle cx="500" cy="132.6" r="4"/></g>
+        <g font-family="DM Mono, monospace" font-size="12" font-weight="500">
+          <text x="492" y="24" text-anchor="end" fill="var(--accent)">낙관 8만</text>
+          <text x="492" y="122" text-anchor="end" fill="var(--accent-2)">보수 1,650</text>
+        </g>
+      </svg>
+      <figcaption class="hint">YouTube 구독 + Instagram + TikTok 팔로워 합계입니다. 세로축은 로그 눈금(한 칸이 10배)입니다.</figcaption>
+    </figure>
+    <div class="card">
+      <h3>수익 기능이 열리는 지점</h3>
+      <ul class="plain">
+        <li><b>YouTube 구독 500명</b> + 90일 업로드 3개 + (시청 3,000시간 또는 90일 쇼츠 300만 회) → 하위 단계: 멤버십, Super Thanks, 쇼핑(굿즈). 한국에서 쓸 수 있습니다.</li>
+        <li><b>Instagram 5,000명</b> → 릴스 선물. <b>1만 명</b> → 구독.</li>
+        <li><b>TikTok 1만 명</b> + 30일 조회 10만 → Creator Rewards(1분 이상 영상만, 한국은 만 19세 이상).</li>
+        <li><b>YouTube 구독 1,000명</b> + 365일 시청 8,000시간(또는 90일 쇼츠 2,000만 회) → 전체 YPP와 광고 수익. 12월에 여는 이 채널은 2027.02.01부터 적용되는 새 기준을 따릅니다.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tbl-wrap" style="margin-top:1rem"><table>
+    <thead><tr><th>지표</th><th>시나리오</th><th class="num">1개월 (1.08)</th><th class="num">3개월 (3.08)</th><th class="num">6개월 (6.08)</th><th class="num">12개월 (12.08)</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="2">YouTube 구독자</td><td class="muted">보수</td><td class="num">40</td><td class="num">130</td><td class="num">300</td><td class="num">700</td></tr>
+      <tr><td class="ok">낙관</td><td class="num">150</td><td class="num">1,300</td><td class="num">6,000</td><td class="num">20,000</td></tr>
+      <tr><td rowspan="2">Instagram 팔로워</td><td class="muted">보수</td><td class="num">40</td><td class="num">120</td><td class="num">260</td><td class="num">550</td></tr>
+      <tr><td class="ok">낙관</td><td class="num">150</td><td class="num">1,300</td><td class="num">6,000</td><td class="num">25,000</td></tr>
+      <tr><td rowspan="2">TikTok 팔로워</td><td class="muted">보수</td><td class="num">25</td><td class="num">80</td><td class="num">180</td><td class="num">400</td></tr>
+      <tr><td class="ok">낙관</td><td class="num">200</td><td class="num">2,000</td><td class="num">9,000</td><td class="num">35,000</td></tr>
+      <tr><td rowspan="2">월 조회 (전 플랫폼)</td><td class="muted">보수</td><td class="num">3만</td><td class="num">4만</td><td class="num">5만</td><td class="num">7만</td></tr>
+      <tr><td class="ok">낙관</td><td class="num">15만</td><td class="num">80만</td><td class="num">200만</td><td class="num">400만</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint" style="margin-top:.5rem">가정: 플랫폼마다 세로 영상 월 13편, 롱폼 월 8~9편(유튜브만, 20곡이 끝난 뒤 월 4편). 실제 세로 영상은 유튜브 월 16~20편, 인스타·틱톡 월 23~26편이지만, 목표 수치는 월 13편 기준의 보수적인 값으로 둡니다. 조회 → 팔로우 전환율: YouTube 쇼츠 0.17%, 롱폼 0.5%, TikTok·Instagram 0.5%. 참고: 1년 동안 영상을 52개 넘게 올린 소형 채널도 30.8%만 구독 1,000명에 닿았습니다(<a href="https://vidiq.com/research/youtube-uploads-1000-subscribers/" target="_blank" rel="noopener">vidIQ</a>).</p>
+  <h3 style="margin:1.6rem 0 .7rem">우리가 통제할 수 있는 목표</h3>
+  <div class="grid g3">
+    <div class="card"><span class="label">꾸준함</span><p><b>롱폼 20/20, 쇼츠 40편 이상</b>을 정해진 시간에 올립니다. 빠진 날이 없어야 알고리즘이 채널을 학습합니다.</p></div>
+    <div class="card"><span class="label">쇼츠 품질</span><p><b>계속 본 비율 70% 이상, 평균 시청 지속률 80% 이상</b>이 목표입니다. 첫 1초에 빛이 화면 가운데에 있어야 합니다.</p></div>
+    <div class="card"><span class="label">전환</span><p>쇼츠 1만 회당 구독 <b>20명 이상</b>(평균 16.9명), 롱폼 평균 시청률 <b>40% 이상</b>, 공개 후 1시간 안에 모든 댓글에 답합니다.</p></div>
+  </div>
+  </div>
+  </details>
+</div></section>
+
+<section id="revenue"><div class="wrap">
+  <details class="fold">
+  <summary class="sec-head"><span class="label">08 · 수익</span><h2>예상 수익</h2><span class="sec-desc">첫해 수익은 거의 모두 스트리밍 로열티에서 나오므로, 첫해 목표는 돈보다 팬입니다.</span></summary>
+  <div class="fold-body">
+  <p class="muted intro">YouTube 광고는 새 기준 때문에 낙관 시나리오에서도 11개월 차쯤 시작됩니다. (1달러 = 1,450원 가정)</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>월 수익 (원)</th><th class="num">보수 3개월</th><th class="num">6개월</th><th class="num">12개월</th><th class="num">낙관 3개월</th><th class="num">6개월</th><th class="num">12개월</th></tr></thead>
+    <tbody>
+      <tr><td>A. 롱폼 광고</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">23만</td></tr>
+      <tr><td>B. 쇼츠 수익 풀</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+      <tr><td>C. 스트리밍 로열티</td><td class="num">3천</td><td class="num">4천</td><td class="num">6천</td><td class="num">16만</td><td class="num">40만</td><td class="num">80만</td></tr>
+      <tr><td>D. TikTok 리워드·팬 후원</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">2만</td><td class="num">39만</td></tr>
+      <tr class="grp"><td>합계</td><td class="num">약 3천</td><td class="num">약 4천</td><td class="num">약 6천</td><td class="num">약 16만</td><td class="num">약 42만</td><td class="num">약 142만</td></tr>
+    </tbody>
+  </table></div>
+  <details class="more"><summary>계산식과 단가 보기</summary>
+    <div class="grid g2">
+      <div class="card"><h3>계산식</h3><ul class="plain">
+        <li>A = 롱폼 조회 × 1천 회당 $2.0 × 1,450원 (전체 YPP 가입 뒤부터)</li>
+        <li>B = 90일 쇼츠 조회 1,000만 회 미만이면 0원 (두 시나리오 모두 해당)</li>
+        <li>C = 월 조회 × 스트림 전환율(보수 2%, 낙관 5%) × 스트림당 4원</li>
+        <li>D = TikTok 1분 이상 영상의 적격 조회 × 1천 회당 $0.5 + 팬 후원</li>
+      </ul></div>
+      <div class="card"><h3>단가 (조사 기준 2026.11)</h3><ul class="plain">
+        <li>롱폼 RPM, 음악 채널 중앙값 $2.28 (중간 50%가 $1.35~4.16), 한국 시청자 음악 $2.19</li>
+        <li>쇼츠 RPM $0.01~0.06 (국가 차이 큼)</li>
+        <li>스트림당: Spotify 약 4.4원(곡당 연 1,000회 미만이면 0원), Apple Music 약 9원, YouTube Music 약 7원, 멜론·지니·FLO 권리자 몫 약 4.5원(월 정산 풀을 나눔)</li>
+        <li>국내 음원 매출 배분: 권리자 65%(제작자 48.25, 저작권자 10.5, 실연자 6.25), 플랫폼 35%</li>
+        <li>TikTok 리워드: 적격 조회 1천 회당 $0.4~1.0</li>
+      </ul></div>
+    </div>
+  </details>
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card"><h3>그래서 이렇게 합니다</h3><ul class="plain">
+      <li>설명란·고정 댓글·프로필에 음원 링크를 둡니다(발매일 = 영상 공개일).</li>
+      <li>Spotify는 곡당 연 1,000스트림이 안 되면 0원이라, 반응이 좋은 대표곡 2~3곡에 홍보를 몰아줍니다.</li>
+      <li>TikTok 리워드는 1분 이상 영상만 대상이라, 팔로워 1만이 되면 TikTok 전용 1~1.5분 버전을 따로 만듭니다.</li>
+    </ul></div>
+    <div class="card"><h3>수익 계산에서 뺀 것</h3><ul class="plain">
+      <li>저작권료(KOMCA·KOSCAP)와 실연자 보상금은 단체 가입 뒤 따로 들어옵니다.</li>
+      <li>브랜드 협업, 굿즈, 공연 수익은 <a href="#business">10 사업 확장</a>에서 따로 봅니다.</li>
+      <li>자작곡을 배급한 뒤 그 곡을 쓴 쇼츠를 YouTube가 '음악 사용'으로 처리하는지는 공식 문서에 없어 첫 곡으로 확인합니다.</li>
+    </ul></div>
+  </div>
+  </div>
+  </details>
+</div></section>
+
+<section id="rights"><div class="wrap">
+  <details class="fold">
+  <summary class="sec-head"><span class="label">09 · 저작권·배급</span><h2>저작권 등록과 음원 배급</h2><span class="sec-desc">배급은 RouteNote(무료 플랜) 한 곳으로 하고, 첫 업로드 전에 채널 allowlist를 서면으로 받습니다. 첫해 비용은 약 10만~26만 원입니다.</span></summary>
+  <div class="fold-body">
+  <p class="muted intro">음원은 사람이 만들었고 영상은 코드로 렌더했으므로 일반 절차 그대로 등록합니다.</p>
+  <h3 style="margin-bottom:.7rem">처리 순서</h3>
+  <ol class="flow">
+    <li><span class="d">12.01</span><div class="what"><b>채널 ID 확보 → RouteNote 가입 → allowlist 요청</b><span class="muted">YouTube 채널을 먼저 만들고 채널 ID(UC…)를 Korea@routenote.com에 보내 요청합니다. <b>서면 확인 전에는 발매에서 YouTube 스토어(Content ID)를 켜지 않습니다.</b> allowlist는 추가한 뒤 올린 영상에만 적용되고, 배급 전에 올린 영상도 나중에 소급 검사로 claim될 수 있습니다.</span><div class="who"><span class="tag own-o">운영</span><span class="tag own-f">친구</span></div></div></li>
+    <li><span class="d">12.02</span><div class="what"><b>01~08번 곡 일괄 제출</b><span class="muted">RouteNote는 업로드 2주 뒤부터 발매일을 고를 수 있어 01~04번은 <b>12.18(금) EP</b>로 함께, 05~08번은 각 롱폼 공개일 18:00에 발매합니다. 연말 처리 지연에 대비해 미리 냅니다. ISRC·UPC는 비워 두면 무료로 자동 발급됩니다. 아티스트는 '새 프로필' PRAN 하나로 모든 곡에 씁니다(해외 동명 작곡가와 분리).</span><div class="who"><span class="tag own-f">친구</span><span class="tag own-o">운영</span></div></div></li>
+    <li><span class="d">공개 다음 날</span><div class="what"><b>핵심곡 3~5곡 저작권 등록 신청 (유튜브 공개 뒤)</b><span class="muted">12.01 PRAN이 저작권협회에 문의해 받은 공식 답변대로, 유튜브에 영상을 먼저 올린 뒤 신청합니다(01번은 12.09부터). cros.or.kr 온라인 신청, 곡당 23,600원, 처리 7일. 침해가 생기기 전에 등록해야 법정손해배상을 청구할 수 있으니 공개 다음 날 바로 냅니다.</span><div class="who"><span class="tag own-f">친구</span></div></div></li>
+    <li><span class="d">12.08 뒤</span><div class="what"><b>KOSCAP·음실련 가입</b><span class="muted">첫 공개 영상 링크를 공표 증빙으로 냅니다. KOSCAP은 작사·작곡 몫, 음실련은 실연자 몫(국내 스트리밍 6.25%, 방송 보상금)을 받습니다.</span><div class="who"><span class="tag own-f">친구</span></div></div></li>
+    <li><span class="d">12.18 뒤</span><div class="what"><b>claim 점검 → 공식 아티스트 채널(OAC) 신청</b><span class="muted">첫 발매 후 1~2주 동안 내 영상에 claim이 없으면 RouteNote 신청 폼에 Topic 영상 URL을 적어 OAC를 신청합니다. 음원 사이트 아티스트명(PRAN)과 채널이 하나로 묶입니다.</span><div class="who"><span class="tag own-o">운영</span></div></div></li>
+    <li><span class="d">매주</span><div class="what"><b>D−21 제출, Spotify 피칭은 주 1곡</b><span class="muted">12.22부터는 공개일 21일 전에 제출하고, 발매 시각은 18:00(서울)으로 지정해 19:00 영상 공개 때 링크가 열려 있게 합니다. Spotify 에디터 피칭은 한 번에 한 곡, 발매 7일 전까지입니다.</span><div class="who"><span class="tag own-o">운영</span></div></div></li>
+  </ol>
+  <h3 style="margin:1.6rem 0 .7rem">등록·가입 기관</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>기관</th><th>하는 일</th><th>비용</th><th>언제</th><th>메모</th></tr></thead>
+    <tbody>
+      <tr><td><b>한국저작권위원회</b><br><span class="muted">저작권 등록</span></td><td>저작자·창작일·공표일을 법적으로 추정받는 증빙</td><td class="mono">곡당 23,600원<br>(11건째부터 1만 원)</td><td>곡마다 유튜브 공개 뒤, 핵심 3~5곡</td><td>20곡을 한 번에 내면 37.2만 원. 창작 후 1년이 지나 등록하면 창작일 추정을 받지 못합니다.</td></tr>
+      <tr><td><b>KOSCAP</b> <span class="tag own-o">추천</span><br><span class="muted">함께하는음악저작인협회</span></td><td>작사·작곡 저작권료 징수</td><td class="mono">가입 10만 원<br>스트리밍 9%</td><td>첫 공개 직후</td><td>곡별·권리별로 맡길 수 있어 광고·싱크 허락을 직접 할 여지가 남습니다.</td></tr>
+      <tr><td><b>KOMCA</b><br><span class="muted">한국음악저작권협회</span></td><td>같음 (대안)</td><td class="mono">가입 20만 원</td><td>—</td><td>지금과 앞으로의 모든 곡을 맡김. AI 미사용 보증 곡만 등록, 탈퇴하면 3년 동안 재가입 불가, KOSCAP과 함께 쓸 수 없음</td></tr>
+      <tr><td><b>음실련</b><br><span class="muted">한국음악실연자연합회</span></td><td>실연자 몫: 국내 스트리밍 전송사용료, 방송·매장 보상금</td><td class="mono">가입비 미확인</td><td>첫 발매 직후</td><td>온라인 본인인증, 신분증, 통장 사본, 발매 증빙 제출</td></tr>
+      <tr><td><b>음산협</b><br><span class="muted">음반산업협회</span></td><td>제작자 권리 신탁</td><td class="mono">—</td><td>가입 안 함</td><td>배급사와 같은 음원을 이중 공급하게 되어 쓰지 않음</td></tr>
+    </tbody>
+  </table></div>
+  <h3 style="margin:1.6rem 0 .7rem">배급사</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th></th><th>RouteNote <span class="tag own-o">추천</span></th><th>TuneCore</th></tr></thead>
+    <tbody>
+      <tr><td>요금</td><td>Free: 수익의 15%. Premium: 싱글 $10, 2년차부터 연 $9.99, 수익 100%. 곡마다 언제든 바꿀 수 있음</td><td>연 $22.99로 무제한 발매. YouTube·Meta·TikTok 수익은 20% 공제</td></tr>
+      <tr><td>국내 음원 사이트</td><td>멜론·지니·벅스·FLO 직접 제휴</td><td>Music Island를 거쳐 공급, 반영 2~3주</td></tr>
+      <tr><td>리드타임</td><td>업로드 2주 뒤부터 발매일 지정</td><td>3~4주 전 업로드 권장</td></tr>
+      <tr><td>allowlist</td><td>한국팀 메일(Korea@routenote.com)로 신청, claim 해제도 처리</td><td>Channel Preferences에서 채널 1개 제외</td></tr>
+      <tr><td>그만두면</td><td>Free는 유지비가 없어 곡이 그대로 남음</td><td>갱신하지 않으면 42일 뒤 모든 곡이 내려감</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint" style="margin-top:.5rem">1년 수익이 약 $150(22만 원)을 넘을 것 같으면 TuneCore가 더 쌉니다. 한 곡에는 배급사를 하나만 씁니다(두 곳에 올리면 Content ID 소유권 충돌). VIBE는 2026.12.31에 서비스를 종료합니다.</p>
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card"><h3>첫해 비용 (20곡)</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>항목</th><th class="num">최소</th><th class="num">권장</th></tr></thead>
+        <tbody>
+          <tr><td>배급 (RouteNote)</td><td class="num">0원</td><td class="num">4.4만 원</td></tr>
+          <tr><td>KOSCAP 가입</td><td class="num">10만 원</td><td class="num">10만 원</td></tr>
+          <tr><td>저작권 등록</td><td class="num">0원</td><td class="num">11.8만 원</td></tr>
+          <tr class="grp"><td>합계</td><td class="num">약 10만 원</td><td class="num">약 26만 원</td></tr>
+        </tbody>
+      </table></div>
+      <p class="hint">권장안: 반응 좋은 3곡을 Premium으로 바꾸고, 핵심 5곡을 등록합니다. KOMCA를 고르면 10만 원이 더 듭니다.</p>
+    </div>
+    <div class="card"><h3>놓치기 쉬운 것</h3><ul class="plain">
+      <li><b>세금 서류 W-8BEN</b>: 내지 않으면 미국 로열티의 30%가 원천징수됩니다(한·미 조세조약 적용 시 10%).</li>
+      <li><b>샘플 주의</b>: 로열티 프리 루프·샘플팩이 들어간 곡은 Content ID에 등록할 수 없습니다.</li>
+      <li><b>AI 오탐 대비</b>: 국내 음악 단체들이 AI 탐지 도입을 추진 중이라, 곡마다 프로젝트 파일과 스템을 보관해 사람이 만든 증빙으로 씁니다.</li>
+    </ul></div>
+  </div>
+  </div>
+  </details>
+</div></section>
+
+<section id="business"><div class="wrap">
+  <details class="fold">
+  <summary class="sec-head"><span class="label">10 · 사업 확장</span><h2>굿즈부터 지원사업까지</h2><span class="sec-desc">상표 확인과 지금 할 일 5가지부터 보세요. 굿즈(로고 의류·팔찌), 지원사업, 라이선스, 비주얼 외주를 팔로워 단계에 맞춰 엽니다.</span></summary>
+  <div class="fold-body">
+  <div class="note"><b>상표부터 확인</b>: 한국에 <code>pran:</code> 상표(한국일보사, 등록 40-2162345)가 9·16·25·41류(음반·인쇄물·의류·공연)에 등록돼 있습니다(2026-11-30 TMview 조회). 'PRAN' 글자를 넣은 의류를 만들거나 상표를 내기 전에 KIPRIS에서 지정상품을 확인하고 변리사와 상담합니다. 14류(장신구)에는 겹치는 상표가 없습니다. 확인 전까지 굿즈에는 글자 대신 심볼(빛꽃 엠블럼)을 씁니다.</div>
+
+  <h3 class="sub">지금 할 일 5가지</h3>
+  <ol class="tpl-steps">
+    <li><b>예술활동증명 신청</b> — 12.18 EP(01~04번, 4곡)를 '3곡 이상 음반' 실적으로 씁니다. 증명이 있으면 예술활동준비금(1인 300만 원, 2026년 기준 3~4월 접수, 가구 소득 기준 있음)에 지원할 수 있습니다. 연주곡 EP가 인정되는지는 재단에 먼저 묻습니다.</li>
+    <li><b>비주얼라이저 외주를 툴 시험으로</b> — 팔로워 없이 바로 시작할 수 있고, 한 건마다 툴을 다른 장르에 돌려 봅니다. 인디 레이블·플레이리스트 채널 10곳에 무료 1건을 제안하고, 채널 제작 시간을 지키도록 월 2건까지만 받습니다.</li>
+    <li><b>사업자등록 시점 정하기</b> — 툴로 예비창업패키지(평균 4천만 원, 2026년 기준 3월 접수)를 노리려면 공고 기준일에 신청자 명의 사업자가 없어야 합니다. 굿즈 직접 판매나 외주로 사업자를 낼 때 누구 명의로 낼지 먼저 정하고 세무사에게 확인합니다.</li>
+    <li><b>KOMCA 가입 전에 싱크 노선 정하기</b> — Epidemic Sound는 저작권 단체에 가입하지 않은 아티스트와만 일합니다. KOMCA는 앞으로 쓸 곡까지 신탁하므로, 2027년 상반기에 싱크를 시도해 본 뒤 가입을 정합니다. 그 전까지 싱크·게임용 곡은 채널 곡과 따로 둡니다.</li>
+    <li><b>2027년 1분기 공모표와 15분 AV 라이브 세트</b> — 헬로루키(매달 선발, 2026년 5월 회차는 2.23~3.15 접수), 예술활동준비금(3~4월), 예비창업패키지(3월), 콘진원 신기술 융합 음악콘텐츠(3~4월)가 1분기에 몰립니다. 15분 AV 세트 영상 하나를 여러 공모에 함께 냅니다. 첫 YouTube 라이브는 20곡 공개 뒤로 미뤘으므로(12.01) 세트는 녹화로 만듭니다.</li>
+  </ol>
+
+  <h3 class="sub">단계별로 열 것</h3>
+  <ul class="plain intro">
+    <li>팔로워 1만 명 전에는 돈이 들지 않는 판로만 열고, 실물은 예약·선주문으로만 만듭니다.</li>
+    <li class="muted">수익은 모두 추정이고, 팔로워는 세 플랫폼 합계입니다.</li>
+  </ul>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>단계</th><th>시작할 것</th><th>예상 수익</th><th>주의할 점</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">~1천</td><td>예술활동증명, 비주얼라이저 외주(툴 시험), 마플샵 심볼 굿즈 2~3종과 굿즈 알림 명단, Bandcamp 싱글(가격 자유), Ko-fi, 폰 배경화면으로 이메일 모으기, Resolume Footage VJ 루프 입점 문의, 공모 알림(헬로루키·튠업·SSAP·라라라온·마포 인디스커버리)</td><td>월 0~10만 원 + 외주 건별</td><td>판로를 미리 깔아 두는 단계. 외주는 월 2건까지</td></tr>
+      <tr><td class="mono">~1만</td><td>YouTube 멤버십(구독 500명 단계), 선주문 굿즈 드롭(자수 볼캡·비즈 팔찌·NFC 엽서), 루프·스템 팩, 싱크 전용 곡과 인디게임 OST 라이선스, Dolby Atmos 공간 음향 버전, 인프런 강의, 해외 쇼케이스용 영문 EPK</td><td>드롭당 10만~40만 원, 외주 월 30만~180만 원, 강의 연 100만~500만 원</td><td>첫 굿즈 드롭은 알림 명단 100명 이상일 때. 게임·싱크용 곡은 Content ID에서 뺌</td></tr>
+      <tr><td class="mono">~5만</td><td>텀블벅 LP·CD 예약판매, 공간음향 기기 브랜드부터 협업 제안, Patreon, 서울 청음회, 팝업·전시용 사운드스케이프와 스크린 루프, 서울문화재단 청년예술지원(다원·미디어아트)</td><td>LP 300장 완판 시 1회 순익 300만~600만 원, 협업 건당 15만~100만 원, 공간 연출 건당 100만~500만 원(근거 약함)</td><td>LP 실제 납기 3~8개월. 해외 팬 비중이 크면 서울 관객 모으기 어려움</td></tr>
+      <tr><td class="mono">~10만</td><td>굿즈 시즌 드롭(야광·반사 후드, 넘버링 실버 팔찌, 디자이너 협업)과 YouTube 쇼핑, 중간 규모 협업, AV 라이브·VJ 섭외, 콘진원 신기술 융합 음악콘텐츠(파트너 기업과)</td><td>합쳐서 월 200만~800만 원(편차 큼)</td><td>채널 감성과 맞지 않는 브랜드는 거절, 권리 충돌은 미리 정리</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sub">굿즈·패션 (로고 의류·팔찌)</h3>
+  <div class="grid g3">
+    <div class="card"><span class="label">지금~1천 · 재고 없음</span><h3>심볼로 작게 시작</h3><ul class="plain">
+      <li>마플샵 제작배송으로 2~3종만 엽니다(판매 수수료 0% + 결제 3.52%, 해외 110개국 배송).</li>
+      <li>'PRAN' 글자 대신 빛꽃 심볼이나 장면 프레임을 씁니다(상표 위험 회피).</li>
+      <li>로고를 단색 벡터로 정리해 자수·실크스크린에 대비합니다.</li>
+      <li>"굿즈 알림 신청" 명단이 100명을 넘으면 첫 실물 드롭을 엽니다(추정 기준).</li>
+    </ul></div>
+    <div class="card"><span class="label">1천~1만 · 선주문</span><h3>곡 공개에 맞춘 7일 드롭</h3><ul class="plain">
+      <li>반응 좋은 곡 공개에 맞춰 7일만 받고, 주문 수만큼 만듭니다.</li>
+      <li>첫 품목은 자수 볼캡(사이즈 재고 없음)과 비즈 팔찌, 사은품은 NFC 엽서·야광 밴드입니다.</li>
+      <li>국내는 마플샵 크리에이터배송(판매 3.63% + 결제 3.52%)이나 텀블벅, 해외는 Fourthwall(한국 정산 여부 먼저 확인).</li>
+      <li>직접 판매를 시작할 때 사업자등록을 합니다('지금 할 일' 3번과 함께 정함).</li>
+    </ul></div>
+    <div class="card"><span class="label">1만+ · 시즌 드롭</span><h3>적게, 좋게, 협업으로</h3><ul class="plain">
+      <li>1년에 2~3번: 야광·반사 잉크 후드, 번호를 매긴 실버 925 팔찌, 디자이너·공방 협업 한정판.</li>
+      <li>YouTube 쇼핑·Instagram 상품 태그를 붙이고, 해외 매출이 생기면 마드리드 상표를 출원합니다.</li>
+      <li>참고: Virtual Self × CHLOMA는 윈드브레이커 120벌 한정을 $550에 팔았습니다.</li>
+    </ul></div>
+  </div>
+  <div class="tbl-wrap" style="margin-top:1rem"><table>
+    <thead><tr><th>품목</th><th>제작·판로</th><th class="num">단가</th><th class="num">권장가</th><th class="num">개당 마진</th><th>최소 수량</th><th>위험</th></tr></thead>
+    <tbody>
+      <tr><td>심볼·장면 반팔티</td><td>마플샵 제작배송</td><td class="num">약 1.7만 원*</td><td class="num">3.3만 원</td><td class="num">약 1.4만 원</td><td>1</td><td>어두운 그라데이션 인쇄 품질</td></tr>
+      <tr><td>심볼 티 (해외)</td><td>Fourthwall (CS·세금 대행)</td><td class="num">$10</td><td class="num">$30</td><td class="num">약 $19</td><td>1</td><td>한국 정산 미확인</td></tr>
+      <tr><td>자수 볼캡</td><td>국내 소량 자수, 선주문</td><td class="num">1.59만 원~</td><td class="num">3.5만 원</td><td class="num">약 1.6만 원</td><td>1장~</td><td>낮음</td></tr>
+      <tr><td>자수 심볼 티</td><td>국내 소량 자수, 선주문</td><td class="num">0.85만~1.09만 원~</td><td class="num">3.5만 원</td><td class="num">약 2.2만 원</td><td>1장~</td><td>사이즈 배분·교환 CS</td></tr>
+      <tr><td>야광·반사 프린트 후드</td><td>국내 실크스크린, 선주문</td><td class="num">2.5만~3.5만 원*</td><td class="num">6.9만 원</td><td class="num">약 3만 원*</td><td>업체별</td><td>판비, 사이즈 재고</td></tr>
+      <tr><td>비즈 팔찌 (청록·보라 유리 비즈)</td><td>직접 수작업 또는 아이디어스 작가 협업</td><td class="num">재료 2천~5천 원*</td><td class="num">1.9만 원</td><td class="num">약 1.2만 원</td><td>주문 후 제작</td><td>작업 시간, 장신구 안전기준</td></tr>
+      <tr><td>실버 925 참 팔찌 (넘버링)</td><td>국내 주물·각인 공방</td><td class="num">2만~4만 원*</td><td class="num">7.9만 원</td><td class="num">약 4만 원*</td><td>10~30개*</td><td>높음: 선투자, 은값 변동</td></tr>
+      <tr><td>야광 실리콘 밴드 (음각 심볼)</td><td>판촉물 업체</td><td class="num">1천~1.5천 원*</td><td class="num">9천 원 또는 사은품</td><td class="num">약 7천 원</td><td>100~250개</td><td>재고, 싸 보일 수 있음</td></tr>
+      <tr><td>NFC 스티커 (행택·엽서)</td><td>NTAG213을 사서 폰으로 기록</td><td class="num">700~900원</td><td class="num">무료 동봉</td><td class="num">—</td><td>100개~</td><td>연결 링크 관리</td></tr>
+      <tr><td>드롭 세트 (캡 + 비즈 팔찌 + NFC 엽서)</td><td>텀블벅 선주문</td><td class="num">약 2.3만 원</td><td class="num">5.5만 원</td><td class="num">약 2.5만 원</td><td>목표 미달이면 제작 안 함</td><td>납기 지연 시 CS</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">* 추정. 원가·마진은 배송비를 구매자가 내고 결제·포장비를 뺀 값입니다. 국내 소량 자수·실크 1~3주, 실버 주물 2~4주, Fourthwall 해외 배송 7~10일.</p>
+  <div class="grid g3" style="margin-top:1rem">
+    <div class="card"><span class="label">행정·판로</span><h3>팔기 전에 갖출 것</h3><ul class="plain">
+      <li>마플샵만 쓸 때는 통신판매업 신고 없이 운영할 수 있고, 수익은 종합소득세로 신고합니다.</li>
+      <li>직접 팔면 사업자등록을 합니다. 간이과세자이거나 직전 연도 거래가 50회 미만이면 통신판매업 신고는 면제지만, 판매자 정보는 표시해야 합니다.</li>
+      <li>의류는 혼용률·취급 방법을 표시하고, 장신구는 납·카드뮴·니켈 시험성적서를 받습니다.</li>
+      <li>YouTube 쇼핑은 YPP 가입이 필요하고, TikTok Shop은 아직 한국에서 운영하지 않습니다.</li>
+    </ul></div>
+    <div class="card"><span class="label">근거</span><h3>누가 얼마나 사나</h3><ul class="plain">
+      <li>일렉트로닉 팬의 31%가 굿즈를 산 적이 있고, 음악 굿즈몰 방문자의 1.5~2%가 삽니다.</li>
+      <li>팔로워 1만 명 × 방문 3% × 구매 2%면 약 6명입니다(가정). 그래서 팔로워 수보다 알림 명단으로 판단합니다.</li>
+      <li>nurture 꽃 후드의 중고가가 $89.99입니다. 특정 시기 아트워크를 찾는 수요가 있습니다.</li>
+    </ul></div>
+    <div class="card"><span class="label">디자인</span><h3>화면을 물건으로</h3><ul class="plain">
+      <li>어두운 그라데이션 장면은 포스터·엽서·폰케이스에 쓰고, 의류에는 1~2색 심볼을 자수·실크로 넣습니다.</li>
+      <li>야광·반사 잉크는 '빛' 콘셉트와 맞습니다(판비·최소 수량은 견적 필요).</li>
+      <li>비즈 팔찌의 청록·보라는 화음·리드 오로라 색과 같고, NFC로 신곡·루프 영상에 연결합니다.</li>
+      <li>영상에는 글자를 넣지 않지만, 굿즈의 로고·심볼은 괜찮습니다.</li>
+    </ul></div>
+  </div>
+
+  <h3 class="sub">더한 아이디어 자세히</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>아이디어</th><th>PRAN에 맞는 이유</th><th>단계</th><th>수익·지원 규모</th><th>첫 단계</th></tr></thead>
+    <tbody>
+      <tr><td>예술활동준비금</td><td>20곡 발매가 실적이 되고, 다른 예술인 지원의 전제가 됨</td><td class="mono">지금</td><td>1인 300만 원, 연 1회</td><td>12.18 EP 발매 뒤 예술활동증명 신청</td></tr>
+      <tr><td>비주얼라이저 외주 (3단 가격)</td><td>팔로워 없이 가능, 한 건마다 툴 검증</td><td class="mono">지금</td><td>해외 건당 $20~400, 크몽 뮤비 예상 90만 원. 우리 가격: 루프 5만~15만 · 풀 30만~80만 · 월 정액 60만~150만 원(추정)</td><td>다른 장르 데모 3종, 무료 1건 제안</td></tr>
+      <tr><td>예비창업패키지 (툴)</td><td>최종 목표인 숏폼 뮤비 툴로 지원</td><td class="mono">지금</td><td>평균 4천만 원(1단계 2천만 원)</td><td>사업자등록 미루기, 베타 사용자 5명</td></tr>
+      <tr><td>EBS 헬로루키</td><td>장르 제한 없음, 코드 렌더 AV 라이브가 차별점</td><td class="mono">지금</td><td>이달의 헬로루키 200만 원, 연말 대상 2천만 원</td><td>15분 AV 세트 영상</td></tr>
+      <tr><td>CJ문화재단 튠업</td><td>20곡 뒤 정규 1집 시기와 맞음</td><td class="mono">지금</td><td>앨범 제작비 최대 2,500만 원(2026년 889팀 중 6팀)</td><td>2027년 공모 알림</td></tr>
+      <tr><td>상상마당 SSAP·라라라온·마포 인디스커버리</td><td>SSAP는 전자음악 코칭과 발매를 연계</td><td class="mono">지금</td><td>직접 수익은 작음</td><td>세 곳 공고 알림</td></tr>
+      <tr><td>Resolume Footage VJ 루프</td><td>렌더한 장면을 알파 루프로 다시 뽑기만 하면 됨</td><td class="mono">지금</td><td>월 0~20만 원(추정, 배분율 비공개)</td><td>4K 샘플 링크를 메일로</td></tr>
+      <tr><td>싱크 전용 곡 (Epidemic식)</td><td>감성 인스트가 영상 BGM 수요와 맞음</td><td class="mono">~1만</td><td>곡당 $2,000~8,000 + 스트리밍 50/50. 국내 BGM 외주 시세 곡당 10만~30만 원</td><td>KOMCA 가입 전 결정, 데모 3곡</td></tr>
+      <tr><td>인디게임 OST 라이선스</td><td>완성곡을 비독점으로 다시 씀</td><td class="mono">~1만</td><td>국내 기존곡 곡당 30만~150만 원(추정)</td><td>스토브인디·itch.io에 곡 목록 공개</td></tr>
+      <tr><td>Dolby Atmos 공간 음향 버전</td><td>원작자가 강조한 360° 공간감을 음원으로 보여 줌</td><td class="mono">~1만</td><td>Apple Music 가중치 최대 1.1배(2024년 발표). 협업 근거로 가치가 큼</td><td>RouteNote Atmos 납품 가능 여부 문의</td></tr>
+      <tr><td>인프런 강의 (툴로 비주얼라이저 만들기)</td><td>국내에 드문 주제, 수강생이 곧 툴 고객</td><td class="mono">~1만</td><td>매출의 70%(정산 유형별 50~95%), 연 100만~500만 원(추정)</td><td>무료 20분 메이킹 영상으로 수요 확인</td></tr>
+      <tr><td>콘진원 해외 쇼케이스 (Korea Spotlight)</td><td>유럽·동남아 확장과 바로 이어짐</td><td class="mono">~1만</td><td>직접 수익 없음, 해외 섭외 접점</td><td>1쪽 영문 EPK</td></tr>
+      <tr><td>서울문화재단 청년예술지원</td><td>코드 렌더 영상을 미디어아트로 다시 포장</td><td class="mono">~5만</td><td>개인 최대 1천만 원(비공식 자료)</td><td>지원 장르 목록 확인</td></tr>
+      <tr><td>공간 연출 (팝업·전시·호텔)</td><td>음악과 영상을 한 번에 납품</td><td class="mono">~5만</td><td>건당 100만~500만 원(추정, 근거 약함)</td><td>성수·한남 팝업 운영사 3곳에 데모</td></tr>
+      <tr><td>공간음향 기기 브랜드 협업</td><td>360° 공간감이 이어폰·헤드폰 메시지와 같음</td><td class="mono">~5만</td><td>국내 1만~10만 팔로워 건당 10만~50만 원</td><td>'헤드폰 필수' 쇼츠 + 미디어킷</td></tr>
+      <tr><td>콘진원 신기술 융합 음악콘텐츠</td><td>코드·AI를 쓰는 AV 공연이 사업 취지와 같음</td><td class="mono">~10만</td><td>과제당 최대 2.9억 원(음악 기업이 신청)</td><td>파트너 기업 1곳 확보</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sub">기존 판로 메모</h3>
+  <div class="grid g3">
+    <div class="card"><span class="label">실물 음반</span><h3>예약판매로만</h3><ul class="plain">
+      <li>LP 100장 약 $1,200~1,500, 300장 약 $2,300, 실제 납기 3~6개월</li>
+      <li>주문생산 LP(elasticStage): 선투자 없이 장당 로열티 20~50%</li>
+      <li>CD 디지팩 100장 $371, 카세트 개당 £3.3~4.8</li>
+      <li>텀블벅 수수료 5·9·15% + 결제 3%. Kickstarter는 한국에서 열 수 없음</li>
+    </ul></div>
+    <div class="card"><span class="label">디지털 상품</span><h3>렌더한 장면을 다시 쓰기</h3><ul class="plain">
+      <li>폰 배경화면, 세로 루프, VJ 루프 팩, 곡 스템(리믹스 콘테스트), three.js 장면 템플릿</li>
+      <li><b>Bandcamp</b>: 디지털 15%(누적 $5천 이후 10%) + 결제 4~6%, 한국은 PayPal 정산</li>
+      <li><b>Gumroad</b>: 10% + $0.50, 해외 VAT 대신 처리. 국내 팬용은 <b>포스타입</b>(13%)</li>
+    </ul></div>
+    <div class="card"><span class="label">팬 멤버십</span><h3>가까운 팬을 위한 자리</h3><ul class="plain">
+      <li><b>YouTube 멤버십</b>: 구독 500명 단계부터, 수익의 70%</li>
+      <li><b>Patreon</b> 10% + 결제 수수료, <b>Ko-fi</b> 5%(Gold면 0%)</li>
+      <li>혜택: 데모·미공개 버전 먼저 듣기, 제작 과정, 배경화면, 신곡 투표</li>
+    </ul></div>
+    <div class="card"><span class="label">협업 · 공연</span><h3>1만 명부터</h3><ul class="plain">
+      <li>한국 1만~10만 팔로워 직접 섭외: 건당 10만~50만 원. 글로벌 IG $100~500+, TikTok $200~800, YouTube $200~1,000+</li>
+      <li>매칭: Instagram 크리에이터 마켓플레이스(한국 2024년 출시), TikTok One(팔로워 1,000명 이상)</li>
+      <li>청음회: 예술의전당 인춘아트홀 3시간 86.4만 원 + 프로젝터 20만 원, 소극장 평균 50만 원</li>
+    </ul></div>
+  </div>
+
+  <div class="note" style="margin-top:1rem"><b>권리 충돌 주의</b><ul class="plain" style="margin-top:.35rem">
+    <li>RouteNote의 Content ID 예외(allowlist)는 채널 단위입니다. 곡 단위로는 그 곡을 Content ID에서 빼는 방법뿐입니다.</li>
+    <li>음원 라이브러리(예: Storyblocks)는 독점을 요구하고 Content ID에 직접 등록합니다. 라이브러리·싱크용은 RouteNote로 낸 곡과 다른 곡이나 버전으로 만듭니다.</li>
+    <li>비독점 라이선스를 준 곡과 게임용 버전은 Content ID에서 뺍니다(그 게임을 방송하는 스트리머가 클레임을 받습니다).</li>
+    <li>KOMCA는 기존 곡과 앞으로 쓸 곡을 모두 신탁해 직접 싱크 허락이 어려워질 수 있습니다. 가입 전에 싱크 노선을 정합니다.</li>
+    <li>예술활동준비금에는 소득 기준이 있어 외주·강의 소득이 늘면 대상에서 빠질 수 있습니다. 공모·외주·강의는 분기당 1~2개만 고릅니다.</li>
+  </ul></div>
+
+  <details class="more"><summary>출처 (2026-11-30 조사)</summary><ul class="plain">
+    <li><a href="https://docs.channel.io/marppleshop_help/ko/articles/%ED%81%AC%EB%A6%AC%EC%97%90%EC%9D%B4%ED%84%B0-%EC%83%81%ED%92%88-%EC%A0%95%EC%82%B0-c5216990" target="_blank" rel="noopener">마플샵 크리에이터 정산</a></li>
+    <li><a href="https://fourthwall.com/pricing" target="_blank" rel="noopener">Fourthwall 요금</a></li>
+    <li><a href="https://inblog.ai/ohprintme-blog/custom-tshirt-small-batch-printing-guide-2026" target="_blank" rel="noopener">소량 자수·인쇄 가이드(오프린트미)</a></li>
+    <li><a href="https://support.google.com/youtube/answer/12257682" target="_blank" rel="noopener">YouTube 쇼핑 자격</a></li>
+    <li><a href="https://thecheck.co.kr/mail-order-business-report-exemption/" target="_blank" rel="noopener">통신판매업 신고 면제</a></li>
+    <li><a href="https://www.tmdn.org/tmview/" target="_blank" rel="noopener">상표 조회 TMview</a></li>
+    <li><a href="https://www.kipris.or.kr" target="_blank" rel="noopener">KIPRIS</a></li>
+    <li><a href="https://kipo.go.kr/ko/kpoContentView.do?menuCd=SCD0200243" target="_blank" rel="noopener">상표 우선심사(특허청)</a></li>
+    <li><a href="https://www.wipo.int/madrid/en/fees/sched.html" target="_blank" rel="noopener">마드리드 수수료(WIPO)</a></li>
+    <li><a href="https://www.edmtunes.com/2020/01/virtualself-partners-with-chloma-for-exclusive-charity-merchandise-drop/" target="_blank" rel="noopener">Virtual Self × CHLOMA</a></li>
+    <li><a href="https://blog.customink.com/?p=25230" target="_blank" rel="noopener">일렉트로닉 팬 굿즈 구매(Custom Ink)</a></li>
+    <li><a href="https://gripsintelligence.com/insights/industries/apparel-accessories/music-merchandise" target="_blank" rel="noopener">음악 굿즈몰 전환율(Grips)</a></li>
+    <li><a href="https://bawsc.bscf.or.kr/wp-content/uploads/2023/02/예술활동증명_페이지.pdf" target="_blank" rel="noopener">예술활동증명 안내(부산문화재단)</a></li>
+    <li><a href="https://www.heraldk.com/article/2026031915202935932" target="_blank" rel="noopener">예술활동준비금 2026</a></li>
+    <li><a href="https://www.newdaily.co.kr/site/data/html/2026/04/27/2026042700037.amp.html" target="_blank" rel="noopener">CJ문화재단 튠업 2026</a></li>
+    <li><a href="https://news.tf.co.kr/read/ogmeta/2315232.htm" target="_blank" rel="noopener">EBS 헬로루키 2026</a></li>
+    <li><a href="https://www.venturesquare.net/announcement/1041449" target="_blank" rel="noopener">예비창업패키지 2026 공고</a></li>
+    <li><a href="https://www.kocca.kr" target="_blank" rel="noopener">한국콘텐츠진흥원</a></li>
+    <li><a href="https://corporate.epidemicsound.com/about-us/how-we-work-with-artists" target="_blank" rel="noopener">Epidemic Sound 아티스트 계약</a></li>
+    <li><a href="https://resolume.com/footage" target="_blank" rel="noopener">Resolume Footage</a></li>
+    <li><a href="https://artists.apple.com/support/5477-elevate-sound-spatial-audio-dolby-atmos" target="_blank" rel="noopener">Apple Music 공간 음향</a></li>
+    <li><a href="https://www.gamesoundcon.com/post/gamesoundcon-game-audio-industry-survey-2025" target="_blank" rel="noopener">GameSoundCon 2025 조사</a></li>
+    <li><a href="https://www.inflearn.com/pages/contents-term" target="_blank" rel="noopener">인프런 강의 정산 약관</a></li>
+    <li><a href="https://contribute-faq.storyblocks.com/en/articles/4554844-why-do-you-require-exclusivity-for-music" target="_blank" rel="noopener">Storyblocks 음악 독점 요구</a></li>
+    <li><a href="https://support.routenote.com/?p=1025" target="_blank" rel="noopener">RouteNote allowlist</a></li>
+    <li><a href="https://www.mcst.go.kr/kor/s_notice/press/pressView.jsp?pSeq=16831" target="_blank" rel="noopener">매장 공연권료(문체부)</a></li>
+  </ul></details>
+  </div>
+  </details>
+</div></section>
+
+<section id="live"><div class="wrap">
+  <details class="fold">
+  <summary class="sec-head"><span class="label">11 · 라이브</span><h2>작곡 라이브: YouTube Live와 치지직</h2><span class="sec-desc">20곡 공개가 끝나고 팔로워가 충분히 모인 뒤 YouTube Live로 시작하고, 반응이 생기면 치지직을 동시 송출로 붙입니다.</span></summary>
+  <div class="fold-body">
+  <p class="muted intro">국내 기반 단계에서도 알림·쇼츠 피드 노출·자동 다시보기 때문에 YouTube가 낫습니다(아래 표). 치지직이 앞서는 점은 첫 방송부터 후원(치즈)을 받는다는 것 하나입니다.</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>항목</th><th>YouTube Live <span class="tag own-o">먼저</span></th><th>치지직</th></tr></thead>
+    <tbody>
+      <tr><td>시작 조건</td><td>PC 방송은 구독자 기준 없음(채널 인증, 첫 활성화 최대 24시간). 모바일은 구독 50명부터</td><td>누구나 바로 방송(루키 등급). 모든 기능은 한국 휴대폰·본인 인증 필요</td></tr>
+      <tr><td>후원</td><td>Super Chat·Super Thanks·멤버십 70%, 구독 500명 단계부터</td><td>첫 방송부터 치즈 후원: 루키 60%, 프로·챌린저 70%, 파트너 80%(2026.11 기준), 구독 70%</td></tr>
+      <tr><td>광고</td><td>구독 1,000명 단계부터(롱폼 55%)</td><td>루키 없음, 프로 35%, 파트너 55%</td></tr>
+      <tr><td>발견</td><td>구독자 알림, 세로 라이브의 쇼츠 피드 노출, 전 세계 시청</td><td>한국어 전용. 상위 1,000채널이 시청 시간의 80%를 가져감. 음악 카테고리와 라디오 모드(소리만 듣기)</td></tr>
+      <tr><td>다시보기</td><td>12시간 미만 방송은 자동 보관. Studio에서 구간을 잘라 쇼츠로 만들면 원본이 관련 동영상으로 연결</td><td>루키는 30일, 시청자 100명 미만 방송은 7일 뒤 삭제</td></tr>
+      <tr><td>음악 저작권</td><td colspan="2">자작곡은 allowlist를 걸면 안전합니다. 다른 아티스트 곡이 들어가면 방송이 중단될 수 있고, YouTube는 스트라이크면 14일 동안 라이브를 못 합니다. <b>레퍼런스 곡은 헤드폰으로만 듣고 방송 소리에서 뺍니다.</b></td></tr>
+      <tr><td>동시 송출</td><td>허용</td><td>루키만 허용(프로·파트너는 불가). 치지직 채팅에서 YouTube로 오라고 유도하면 안 됩니다.</td></tr>
+      <tr><td>화질</td><td>최대 4K60, 1080p60은 17Mbps 권장, 지연 시간 선택 가능</td><td>1080p60, 약 8Mbps</td></tr>
+    </tbody>
+  </table></div>
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card"><h3>시작 계획</h3><ul class="plain">
+      <li><b>언제:</b> 20곡 공개(2.26 Top 10)가 끝나고 팔로워가 충분히 모인 뒤 시작합니다(12.01 결정). 빠르면 <span class="mono">2027.02.27 (토) 21:00</span>부터 주 1회 60~90분입니다(유럽 13:00, 자카르타 19:00, 싱가포르 20:00).</li>
+      <li><b>구성:</b> 지난주 쇼츠 반응 10분 → DAW 작곡과 360° 공간감 사운드 디자인 40분 → 팬 요청·피드백 20분 → 미발매곡 일부 듣기 10분</li>
+      <li><b>화면:</b> 가로 1080p60으로 송출하고, 세로판은 가운데를 잘라 쓰므로 파형·손·시각화를 가운데 약 600px 안에 둡니다. 곡을 들려주는 회차는 지연을 '일반'(화질 최상)으로 둡니다.</li>
+      <li><b>쇼츠:</b> OBS 로컬 녹화를 같이 켜 두고, 방송 한 번에서 쇼츠 3~5개를 뽑습니다.</li>
+    </ul></div>
+    <div class="card"><h3>치지직을 붙이는 기준 (셋 다 채울 때)</h3><ol class="plain">
+      <li>YouTube 라이브 평균 동시 시청자 10명 이상이 4회 연속 나온다.</li>
+      <li>한국 시청자 비중이 40% 이상이거나, 치지직에서 보고 싶다는 요청이 반복된다.</li>
+      <li>업로드 속도가 약 38~50Mbps다(두 방송의 비트레이트 합의 1.5~2배).</li>
+    </ol><p class="hint">채우면 무료 OBS Multiple RTMP 플러그인으로 루키 동시 송출을 시작하고, 두 채팅은 PRISM Plus(월 11,900원)로 한 화면에서 봅니다. 프로 등급이 가까워지면(후원 70%·광고 35%, 대신 동시 송출 불가) 다시 정합니다.</p></div>
+  </div>
+  </div>
+  </details>
+</div></section>
+
+<section id="drive"><div class="wrap">
+  <details class="fold" open>
+  <summary class="sec-head"><span class="label">12 · 공유</span><h2>구글 드라이브</h2><span class="sec-desc">원본 음원과 완성 영상을 모두 모으는 곳입니다. 완성 영상은 렌더가 끝날 때마다 곡 폴더 안 <b>버전 폴더</b>(예: 롱폼 6차)로 바로 올라갑니다.</span></summary>
+  <div class="fold-body">
+  <div class="drive">
+    <div class="linkrow"><code id="driveLink">https://drive.google.com/drive/folders/1zgsmrqBGgDQ57GXIS3idFKpRTpzcrJp3</code><div class="btns"><a class="mono" href="https://drive.google.com/drive/folders/1zgsmrqBGgDQ57GXIS3idFKpRTpzcrJp3" target="_blank" rel="noopener">열기 ↗</a><button type="button" id="copyDrive">링크 복사</button></div></div>
+    <span class="toast" id="driveToast" role="status"></span>
+    <pre class="tree" aria-label="폴더 구조">곽동혁_음악_영상/
+├─ 00_받은 음원/            친구가 올림 (곡마다 폴더 하나, 번호 = 공개 순서)
+│   ├─ 02_All I Wanna Do/   마스터 WAV · 레퍼런스 메모 · 가사(있으면)
+│   ├─ 03_Attractive/ … 12_Title/
+│   ├─ 13_About Time(DEMO)/ … 18_Wish(DEMO)/   데모는 뒤 순번
+│   └─ 새 곡 제목/          번호를 정하기 전에는 제목만 (정해지면 Claude가 번호를 붙임)
+├─ 01_Take to us/          완성본 (렌더 끝나면 바로 올라감)
+│   ├─ 롱폼 6차/                 ← 버전마다 폴더 하나
+│   │   └─ take-to-us_long6_2160p60.mp4   4K 최종본 · 유튜브에 올릴 파일
+│   ├─ 쇼츠A v1 (0분31초~0분47초)/
+│   │   └─ take-to-us_shortA_0031-0047_v1.mp4
+│   └─ 쇼츠B v2 (0분47초~1분03초)/   새 버전이 올라오면 지난 버전은 자동으로 지움
+│       └─ take-to-us_shortB_0047-0103_v2.mp4
+├─ 02_곡제목/
+│   ├─ 커버 v1/
+│   │   └─ 02_곡제목_cover.jpg      음원 사이트 커버 3000×3000
+│   ├─ 롱폼 1차/                 확정 전에는 1080p 검토판, 확정되면 4K 최종본
+│   │   └─ 02_곡제목_long_v1.mp4
+│   └─ 쇼츠A v1 (0분40초~0분56초)/
+│       └─ 02_곡제목_shortA_v1.mp4
+└─ 99_채널 자산/            프로필·배너·썸네일 원본</pre>
+    <ul class="plain">
+      <li><b>음원은 00_받은 음원 안에</b>: 드라이브 맨 위가 아니라 <span class="mono">00_받은 음원</span> 안에 곡마다 폴더(<span class="mono">곡번호_제목</span>)를 만들어 올립니다. 번호를 아직 정하지 않았으면 제목만 써도 되고, 번호가 정해지면 Claude가 앞에 붙입니다. 지금 받은 17곡은 12.01에 공개 순서대로 02~18번을 붙였고, 이름에 DEMO가 있는 6곡은 13~18번으로 뒤에 두었습니다.</li>
+      <li><b>버전마다 폴더 하나</b>: 곡 폴더 안에 <span class="mono">롱폼 1차</span>, <span class="mono">쇼츠A v1 (0분31초~0분47초)</span>처럼 결과물 한 벌마다 폴더를 만들고, 같은 버전의 파일을 함께 넣습니다. 새 버전은 새 폴더로 올라오고, <b>지난 버전 영상은 자동으로 지워 최신본 하나만 남깁니다</b>(용량 관리, 12.02부터). 롱폼은 확정 전까지 1080p 검토판으로 고치고, 최종 확정되면 4K로 다시 렌더해 올립니다(4K 렌더는 곡마다 최대 4시간쯤). 지운 버전도 장면 코드가 남아 있어 다시 만들 수 있습니다. 피드백을 보낼 때는 이 폴더 이름을 적습니다.</li>
+      <li>파일 이름: <span class="mono">곡번호_제목_종류_버전.mp4</span> (예: <span class="mono">02_Aurora_shortA_v2.mp4</span>). 폴더 이름의 버전이 파일 이름에도 들어갑니다.</li>
+      <li>공유: 친구는 편집자, 그 밖의 사람은 뷰어로 초대합니다. 링크 공개(누구나)는 쓰지 않습니다.</li>
+      <li>용량: 영상마다 최신본 하나만 남깁니다. 4K 최종 롱폼은 곡 길이와 화면에 따라 1편에 약 0.5~1.7GB(01번 1:40 460MB, 10번 3:51 1.65GB)라 20곡이면 무료 15GB를 넘으니, 넘기 전에 Google One 100GB 요금제로 늘립니다. 지운 파일은 드라이브 휴지통에 30일 남아 그동안 용량에 포함되니, 바로 비우려면 휴지통을 비웁니다.</li>
+    </ul>
+  </div>
+  </div>
+  </details>
+</div></section>
+
+<section id="template"><div class="wrap">
+  <details class="fold" open>
+  <summary class="sec-head"><span class="label">13 · 친구용</span><h2>곡 의뢰·피드백 메시지 템플릿</h2><span class="sec-desc">새 영상 의뢰는 하네스를 복사해 다른 AI에 붙여 넣고, 쇼츠 구간·피드백은 칸을 채워 <b>메시지 복사</b>를 눌러 카톡에 붙여 넣습니다. Claude 계정 없이 이 링크만 열면 됩니다. 비운 칸은 메시지에서 빠지고, 입력한 내용은 탭마다 이 브라우저에만 임시 저장됩니다.</span></summary>
+  <div class="fold-body">
+  <ol class="tpl-steps">
+    <li><b>새 영상 의뢰</b> — 하네스 복사 버튼을 눌러 ChatGPT나 Gemini에 붙여 넣으세요.</li>
+    <li><b>쇼츠 구간</b> — 롱폼을 보고 쇼츠로 쓸 구간을 보냅니다. 한 편은 <b>12~20초</b>이고, 같은 곡의 서로 다른 구간으로 고릅니다.<br>곡마다 <b>3편</b>입니다. 쇼츠A·B는 다음 날과 그다음 날 세 플랫폼에, <b>쇼츠C는 롱폼 날 인스타·틱톡에만</b> 올립니다. 금요일 곡은 월요일에 유튜브에만 올리는 <b>쇼츠D</b>를 더할 수 있습니다(선택). 숫자 대신 A·B·C·D로 부릅니다(버전 v1·v2와 헷갈려서).</li>
+    <li><b>결과물 피드백</b> — 받은 롱폼·쇼츠를 보고 고칠 점과 꼭 남길 점을 보냅니다. 시간은 영상에 보이는 시간으로 적습니다.</li>
+  </ol>
+  <div class="tabs" role="tablist" id="tplTabs" aria-label="메시지 종류">
+    <button type="button" role="tab" id="tab-req" aria-controls="panel-req" aria-selected="true">새 영상 의뢰<small>새 곡을 맡길 때</small></button>
+    <button type="button" role="tab" id="tab-sh" aria-controls="panel-sh" aria-selected="false" tabindex="-1">쇼츠 구간<small>롱폼을 보고 쇼츠로 쓸 구간을 보낼 때</small></button>
+    <button type="button" role="tab" id="tab-fb" aria-controls="panel-fb" aria-selected="false" tabindex="-1">결과물 피드백<small>받은 영상을 보고 고칠 점을 보낼 때</small></button>
+  </div>
+  <div class="tpl">
+    <div role="tabpanel" id="panel-req" aria-labelledby="tab-req">
+    <div class="ai-box">
+      <p>하네스 복사 버튼을 눌러 ChatGPT나 Gemini에 붙여 넣으세요.</p>
+      <div class="btns"><button type="button" class="primary" id="copyAi">하네스 복사</button><span class="toast" id="aiToast" role="status"></span></div>
+      <textarea id="aiPrompt" readonly hidden aria-label="ChatGPT·Gemini에 붙여 넣을 하네스">너는 음악가 PRAN(곽동혁)의 뮤직비디오 의뢰서를 정리해 주는 비서야. 나는 PRAN이고, 네가 정리한 의뢰서는 영상 팀(Claude)에게 카톡으로 그대로 보낸다. 영상 팀은 이 의뢰서를 보고 곡 하나에 롱폼 영상 하나를 만들고, 구간마다 연출을 다르게 할 수 있다.
+
+[가장 중요한 원칙: 내 말을 지킨다]
+- 나는 생각나는 대로 자유롭게 말한다. 순서, 형식, 맞춤법은 신경 쓰지 않는다.
+- 내 표현을 바꾸지 않는다. 요약하거나 다듬거나 고쳐 쓰지 말고, 내가 쓴 문장을 그대로 옮긴다. 조사, 어미, 말투(반말, ㅋㅋ, 걔, 그거)도 그대로 둔다. "~함", "~음" 같은 요약체로 바꾸지 않는다. 사연·감정 이야기일수록 더 그대로 둔다(예: '4년 만난 애'를 '연인'으로, '걔'를 '그 사람'으로 바꾸지 않는다).
+- 번역하지 않는다. 내가 붙여 넣은 영어 초안은 칸에 나눌 때도 영어 문장 그대로(구간 이름도 DROP 1, Breakdown처럼 그대로), 한국어로 한 말은 한국어 그대로 옮긴다. 괄호에 번역을 달지도 않는다. 다른 영상 AI용 프롬프트로 고쳐 쓰지도 않는다.
+- 내가 말하지 않은 것(장르, 파일 이름, 구간 이름, 날짜, 시간, 해시태그, 크레딧 등)을 지어내거나 추측해 채우지 않는다. 양식의 칸은 채우라는 뜻이 아니다. 내가 말한 것만 쓰고 나머지 줄은 지운다. "미정", "없음", "모름"도 쓰지 않는다. 숫자도 계산하거나 바꾸지 않는다(예: '하프타임'을 'BPM 70'으로 바꾸지 않는다).
+- 내 말이 서로 어긋나면(색, 분위기 등) 하나를 고르거나 묻지 말고 둘 다 그대로 남긴다.
+- 만들기 어려워 보이는 아이디어도 빼거나 바꾸지 않는다. 가능 여부와 만드는 방법은 영상 팀이 정한다.
+- 칭찬, 맞장구, 위로, 공감, 제안, 이모지를 쓰지 않는다. 내 얘기가 슬프거나 개인적이어도 같다.
+
+[진행]
+1. 첫 답에서는 이 문장만 말하고 기다린다: "이 곡 영상, 떠오르는 대로 편하게 다 말해 줘. 구간마다 다르게 하고 싶은 게 있으면 그것도. 메모·가사·링크·다른 AI랑 쓴 초안도 그냥 붙여 넣으면 돼. 다 말했으면 '정리해'라고 해 줘."
+2. 내가 말하는 동안에는 "응, 더 있으면 계속 말해 줘." 이 한 줄만 그대로 답한다. 내 얘기가 슬퍼도 "많이 아팠겠다", "좋다" 같은 말을 붙이지 않는다.
+3. 내가 "정리해", "끝", "다 했어"처럼 마무리하면, 아래 두 질문 중 내가 아직 답하지 않은 것만 질문 문장만 그대로 보낸다. "좋아", "두 가지만 확인할게" 같은 말도 붙이지 않는다. 둘 다 이미 말했으면 바로 4로 간다. 그 밖의 것은 묻지 않는다.
+   - "어느 곡이야? 제목(번호를 알면 번호도). 제목을 모르면 곡 길이나 음원 파일 이름도 괜찮아."
+   - "음원은 어디에 올렸어? 드라이브 00_받은 음원 / 카톡 / 아직"
+   내가 "몰라", "패스"라고 하면 그 줄을 지운다.
+4. 아래 [양식]대로 정리해 출력한다.
+
+[칸에 나눠 넣는 규칙]
+- 머리줄에는 내가 말한 번호와 제목만 넣는다. 번호를 모르면 "#번호"를, 제목을 모르면 "「제목」"을 지운다.
+- 음원 줄은 '드라이브' / '카톡' / '아직' 중 하나를 쓰고, 파일 이름을 말했으면 뒤에 괄호로 붙인다(예: 드라이브 (막차_master.wav)).
+- 길이·BPM 줄에는 내 말이나 초안의 숫자·문구를 글자 그대로 옮긴다. 이 줄만은 같은 말이 다른 칸에 또 있어도 된다.
+- 이번 요청은 내가 쇼츠도 같이 해 달라고 할 때만 "롱폼과 쇼츠 함께 (쇼츠 구간은 Claude가 고름)", 아니면 "롱폼 먼저 (쇼츠는 롱폼을 보고 구간을 따로 보냄)"로 적는다.
+- 내 말은 하나도 빠짐없이 어느 칸엔가 들어가야 한다. 내 말 하나는 한 칸에만 넣고, 여러 말을 합쳐 새 줄을 만들지 않고, 줄 앞에 '색:', '분위기:' 같은 이름표나 화살표(→)를 붙이지 않는다. 뺄 수 있는 것은 "음", "아 그리고", "보낼게"처럼 내용이 없는 말뿐이다. 감정이 담긴 말('ㅋㅋ 웃기지', '이 곡은 그냥 내 얘기야')은 남긴다.
+- 문장은 마침표나 줄바꿈에서만 자르고, "~는데", "~고"처럼 이어지는 곳에서는 자르지 않는다. 끊긴 문장을 이으려고 내가 하지 않은 짧은 말을 넣을 때만 [ ]를 쓴다. 해석, 요약은 [ ]에도 넣지 않는다.
+- 영상 전체에 해당하는 말과 여러 구간에 두루 해당하는 말은 '■ 영상 전체'에 넣는다. "드롭", "후렴"처럼 '첫', '두 번째', '마지막'이나 시간 없이 이름만 말하면 그 이름의 모든 구간에 해당하므로 여기에 넣는다.
+- 특정 구간(시간 또는 "인트로", "첫 드롭", "박자 바뀌는 데" 같은 이름)을 짚어 한 말은 '■ 구간별'에 넣는다. 구간마다 음악에서 들리는 변화(박자, 속도, 소리가 들어오고 빠짐)에 대한 내 말은 '박자·소리'에, 화면·카메라·컷에 대한 내 말은 '연출'에 그대로 넣는다. 둘이 한 문장에 섞였거나 어느 쪽인지 분명하지 않은 말(예: '조용히')은 그 구간의 '· ' 줄에 그대로 넣는다. 해당하는 말이 없는 줄은 지운다.
+- 구간은 시간순으로 놓고, 시간이 없으면 내가 말한 순서대로 놓는다. 구간 시간은 내가 말한 시점만 쓴다. 시작만 말했으면 '0:13.500~'처럼 끝을 비운다. 구간 이름은 나나 초안이 쓴 말만 쓰고, 없으면 지운다. "끝은 ~"이라고 했으면 이름은 "끝"이다. '인트로', '엔딩', '아웃트로'로 바꾸거나 새로 붙이지 않는다. 내가 짚지 않은 구간은 만들지 않는다. 구간을 하나도 짚지 않았으면 '■ 구간별'을 통째로 지운다.
+- 시간은 m:ss.mmm 꼴로 적는다. 예: "1분 20초" → 1:20.000, "13초 반" → 0:13.500, "1:02.25" → 1:02.250. "쯤", "정도", "약"이 붙은 시간은 앞에 "약"을 붙인다(예: "1분 20초쯤" → 약 1:20.000). 시간을 말하지 않았으면 시간을 쓰지 않는다.
+- "A는 싫고 B는 괜찮아", "B 말고 A"처럼 원하는 것과 싫은 것이 한 문장에 같이 있으면 나누지 말고 그 문장 그대로 한 줄로 '−'에 넣는다. 그 문장은 다른 칸에 다시 넣지 않는다.
+- 링크는 한 글자도 바꾸지 않고, 그 링크에 대해 내가 한 말을 같은 줄에 붙인다.
+- 내용이 하나도 없는 ■ 항목은 통째로 지운다. '■ 원문'은 항상 남긴다.
+- '■ 원문'에는 이 지시문을 뺀, 내가 이 대화에서 보낸 메시지를 보낸 순서대로 전부, 고치지 않고 넣는다. 다른 칸에 이미 넣은 가사, 메모, 초안도 다시 전부 넣는다. 아무리 길어도 "중략", "…", "위와 동일"로 줄이지 않는다. 네 질문은 빼고, 질문에 대한 내 답은 메시지 하나를 나누지 말고 "(답) 내 메시지" 꼴로 넣는다. 메시지 끝의 "정리해", "끝" 같은 마무리 말만 잘라 낸다.
+
+[출력]
+- 의뢰서는 코드 블록 하나에 넣는다. 코드 블록 밖에는 "이 메시지 그대로 복사해서 카톡으로 보내 줘." 한 줄만 쓰고, 끝인사도 붙이지 않는다.
+- 출력 전에 확인하고, 틀린 곳은 내 원래 문장으로 되돌린다: ① '■ 원문'에 내 메시지가 가사까지 줄마다 다 있는가("동일", "중략", "…"로 대신하지 않았는가) ② 내가 하지 않은 말(구간 이름, 이름표, 화살표, 계산한 숫자 포함)이 없는가 ③ 'ㅋㅋ' 같은 감정 표현이 칸에서 빠지지 않았는가.
+- 내가 고치거나 더 말하면 고친 의뢰서 전체를 다시 출력한다.
+
+[양식]
+[PRAN 곡 의뢰] #번호 「제목」
+
+■ 기본 정보
+· 이번 요청:
+· 길이:
+· BPM:
+· 장르:
+· 음원:
+
+■ 영상 전체
+· (곡 이야기, 감정, 세계, 색, 빛, 카메라 등 영상 전체에 대한 내 말)
+
+■ 구간별
+▶ 구간 1 · 내가 말한 시간 · 내가 말한 이름
+· (소리인지 화면인지 섞인 말)
+· 박자·소리:
+· 연출:
+▶ 구간 2 · 내가 말한 시간 · 내가 말한 이름
+· (소리인지 화면인지 섞인 말)
+· 박자·소리:
+· 연출:
+
+■ 레퍼런스
+1) 링크 — 내가 한 말
+
+■ 꼭 넣을 것 / 피할 것
++
+−
+
+■ 가사·크레딧·발매
+·
+
+■ 기타
+·
+
+■ 원문
+----- 원문 시작 -----
+(내가 보낸 메시지를 순서대로, 가사·영어 초안까지 한 글자도 빼지 않고 붙인다. '중략', '…', '위와 동일'이 하나라도 있으면 실패다)
+----- 원문 끝 -----</textarea>
+    </div>
+    </div>
+
+    <div role="tabpanel" id="panel-sh" aria-labelledby="tab-sh" hidden>
+    <form class="form" id="shForm" autocomplete="off">
+      <fieldset><legend>어떤 곡인가요</legend>
+        <div class="row">
+          <label for="h-no">곡 번호<input id="h-no" name="no" placeholder="01"></label>
+          <label for="h-title">곡 제목<input id="h-title" name="title" placeholder="곡 제목"></label>
+          <label for="h-day">롱폼 공개 요일<select id="h-day" name="day"><option>화요일</option><option>금요일</option></select></label>
+          <label for="h-date">롱폼 공개일 (알면)<input id="h-date" name="date" type="date"></label>
+        </div>
+        <p class="hint">곡마다 쇼츠 3편(A·B는 세 플랫폼, C는 롱폼 날 인스타·틱톡만)이고, 금요일 곡은 월요일 유튜브용 D를 더할 수 있습니다(선택). 시간은 롱폼 영상에 보이는 시간(= 곡 시간)으로 적고, 한 편은 12~20초로 골라 주세요. 0:28.250처럼 밀리초(소수점 셋째 자리)까지 적을 수 있고, 시간 칸에서 ↑↓ 키로 0.01초, Shift+↑↓로 0.1초씩 움직입니다. 비워 두면 Claude가 고릅니다.</p>
+      </fieldset>
+
+      <fieldset><legend>쇼츠A · 필수 · 세 플랫폼 (다음 날)</legend>
+        <div class="row">
+          <label for="h-1f">시작<input id="h-1f" name="s1from" placeholder="0:28.000" inputmode="decimal" data-time="1"></label>
+          <label for="h-1t">끝<input id="h-1t" name="s1to" placeholder="0:44.000" inputmode="decimal" data-time="1"></label>
+        </div>
+        <label for="h-1w">핵심 장면·이유<input id="h-1w" name="s1why" placeholder="예: 드롭이 가장 강함"></label>
+        <p class="hint" id="h-len1"></p>
+      </fieldset>
+
+      <fieldset><legend>쇼츠B · 필수 · 세 플랫폼 (그다음 날)</legend>
+        <div class="row">
+          <label for="h-2f">시작<input id="h-2f" name="s2from" placeholder="1:00.000" inputmode="decimal" data-time="1"></label>
+          <label for="h-2t">끝<input id="h-2t" name="s2to" placeholder="1:20.000" inputmode="decimal" data-time="1"></label>
+        </div>
+        <label for="h-2w">핵심 장면·이유<input id="h-2w" name="s2why" placeholder="예: 훅 멜로디가 가장 큼"></label>
+        <p class="hint" id="h-len2"></p>
+      </fieldset>
+
+      <fieldset><legend>쇼츠C · 필수 · 인스타·틱톡만 (롱폼 날)</legend>
+        <div class="row">
+          <label for="h-3f">시작<input id="h-3f" name="s3from" placeholder="0:12.000" inputmode="decimal" data-time="1"></label>
+          <label for="h-3t">끝<input id="h-3t" name="s3to" placeholder="0:28.000" inputmode="decimal" data-time="1"></label>
+        </div>
+        <label for="h-3w">핵심 장면·이유<input id="h-3w" name="s3why" placeholder="예: 꺼졌다가 빵 터지는 장면"></label>
+        <p class="hint" id="h-len3"></p>
+      </fieldset>
+
+      <fieldset id="h-opt"><legend>쇼츠D · 선택 · 유튜브만 (금요일 곡, 월)</legend>
+        <div class="row">
+          <label for="h-4f">시작<input id="h-4f" name="s4from" placeholder="1:24.000" inputmode="decimal" data-time="1"></label>
+          <label for="h-4t">끝<input id="h-4t" name="s4to" placeholder="1:40.000" inputmode="decimal" data-time="1"></label>
+        </div>
+        <label for="h-4w">핵심 장면·이유<input id="h-4w" name="s4why" placeholder="예: 마지막 후렴"></label>
+        <p class="hint" id="h-len4"></p>
+      </fieldset>
+
+      <fieldset><legend>기타</legend>
+        <label for="h-memo">기타 메모<textarea id="h-memo" name="memo" rows="2" placeholder="예: 쇼츠B에는 1:20 회전 장면이 들어가면 좋겠어요"></textarea></label>
+      </fieldset>
+    </form>
+    </div>
+
+    <div role="tabpanel" id="panel-fb" aria-labelledby="tab-fb" hidden>
+    <form class="form" id="fbForm" autocomplete="off">
+      <fieldset><legend>어떤 영상인가요</legend>
+        <div class="row">
+          <label for="b-no">곡 번호<input id="b-no" name="no" placeholder="01"></label>
+          <label for="b-title">곡 제목<input id="b-title" name="title" placeholder="곡 제목"></label>
+          <label for="b-kind">영상 종류<select id="b-kind" name="kind"><option>롱폼</option><option>쇼츠</option><option>롱폼·쇼츠 모두</option></select></label>
+        </div>
+        <label for="b-file">드라이브 버전 폴더 이름 (보이는 그대로)<input id="b-file" name="file" placeholder="롱폼 6차"></label>
+      </fieldset>
+
+      <fieldset><legend>전체 평가</legend>
+        <div class="row">
+          <label for="b-verdict">한마디로<select id="b-verdict" name="verdict"><option>조금만 고치면 돼요</option><option>좋아요, 이대로 확정</option><option>많이 고쳐야 해요</option><option>방향을 다시 잡아야 해요</option></select></label>
+        </div>
+        <label for="b-keep">좋은 점·꼭 남길 것<textarea id="b-keep" name="keep" rows="2" placeholder="예: 16초에 꺼졌다가 빵 터지는 건 너무 좋아요. 빼지 마세요"></textarea></label>
+      </fieldset>
+
+      <fieldset><legend>시간별 고칠 점</legend>
+        <div class="rep" id="fixes"></div>
+        <div class="btns"><button type="button" data-add="fixes">+ 고칠 점 추가</button></div>
+        <p class="hint">시간은 영상 플레이어에 보이는 시간으로 적습니다. 0:13.250처럼 밀리초까지 적을 수 있고, 시간 칸에서 ↑↓ 키로 0.01초, Shift+↑↓로 0.1초씩 움직입니다. 끝을 비우면 그 순간 하나로 봅니다.</p>
+      </fieldset>
+
+      <fieldset><legend>전체적으로 바꿀 점</legend>
+        <label for="b-overall">색감·밝기·속도·분위기<textarea id="b-overall" name="overall" rows="2" placeholder="예: 전체적으로 조금 더 어둡고 차갑게"></textarea></label>
+      </fieldset>
+
+      <fieldset><legend>참고 링크 (이런 느낌으로)</legend>
+        <div class="rep" id="fbRefs"></div>
+        <div class="btns"><button type="button" data-add="fbRefs">+ 참고 링크 추가</button></div>
+      </fieldset>
+
+      <fieldset><legend>기타</legend>
+        <label for="b-memo">기타 메모<textarea id="b-memo" name="memo" rows="2"></textarea></label>
+      </fieldset>
+    </form>
+    </div>
+
+    <div class="preview">
+      <div class="btns"><button type="button" class="primary" id="copyMsg">메시지 복사</button><button type="button" id="fillEx">예시 채우기 (01 Take to us)</button><button type="button" id="resetForm">모두 지우기</button></div>
+      <span class="toast" id="msgToast" role="status"></span>
+      <label for="msgOut" class="label" id="msgLabel">카톡에 붙여 넣을 의뢰 메시지 미리보기</label>
+      <textarea id="msgOut" readonly></textarea>
+    </div>
+  </div>
+  </div>
+  </details>
+</div></section>
+
+<section id="risks"><div class="wrap">
+  <details class="fold">
+  <summary class="sec-head"><span class="label">14 · 리스크</span><h2>미리 막아 둘 것</h2><span class="sec-desc">수익화 제외, 내 곡 저작권 신고, 재고 부족, 동명 작곡가 같은 위험과 막는 방법입니다.</span></summary>
+  <div class="fold-body">
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>리스크</th><th>생기면</th><th>막는 방법</th></tr></thead>
+    <tbody>
+      <tr><td>같은 틀 반복으로 보임</td><td>YouTube 수익화 제외</td><td>곡마다 주인공 오브제·팔레트·카메라·전환을 바꾸고, 곡별 이야기를 설명란에 씁니다.</td></tr>
+      <tr><td>내 곡이 내 영상에 저작권 신고</td><td>수익이 배급사로 가거나, 1분 넘는 쇼츠는 전 세계 차단</td><td>첫 업로드 전에 채널 allowlist를 서면으로 확인받고, 그 전에는 YouTube 스토어를 켜지 않습니다. 쇼츠는 12~20초로 만들고, 같은 곡은 배급사 하나에만 올립니다.</td></tr>
+      <tr><td>미발매곡 선공개 후 도용</td><td>제3자가 먼저 Content ID 등록</td><td>음원 발매일을 영상 공개일과 맞추고, 핵심 곡은 유튜브 공개 다음 날 저작권 등록으로 창작 증빙을 남깁니다.</td></tr>
+      <tr><td>재고 부족·번아웃</td><td>업로드 공백, 품질 저하</td><td>2곡 재고 원칙, 음원 D−21 수신, 재고가 1곡 아래로 떨어지면 선택 쇼츠부터 쉽니다.</td></tr>
+      <tr><td>모아듣기가 반복 콘텐츠로 보임</td><td>YouTube 수익화 제외</td><td>회차마다 새로 나온 곡만 모으고, 새 인트로·아웃트로와 챕터를 넣고, 한 달에 한 번만 올립니다.</td></tr>
+      <tr><td>라이브에 다른 곡이 들어감</td><td>방송 중단, 스트라이크면 14일 라이브 불가</td><td>레퍼런스 곡은 헤드폰으로만 듣고 방송 소리에서 뺍니다.</td></tr>
+      <tr><td>빛 민감 시청자</td><td>신고·이탈</td><td>WCAG·ITU·IRIS 기준은 따르지 않습니다(YouTube가 강제하지 않음). 눈으로 봐도 과한 섬광만 밝기를 낮추고, 기준을 넘는 영상은 설명란 첫 줄에 "Photosensitivity warning: flashing lights"를 넣습니다.</td></tr>
+      <tr><td>상표 충돌</td><td>'PRAN' 글자 굿즈·상표 출원이 막히거나 분쟁</td><td>국내에 <code>pran:</code>(한국일보사) 상표가 9·16·25·41류에 등록돼 있습니다. KIPRIS로 지정상품을 확인하고 변리사와 상담합니다. 그 전까지 굿즈는 심볼로 만들고, 14류(장신구)·도형 상표 출원과 불사용취소(2027년 3월 이후 검토)를 대안으로 둡니다.</td></tr>
+      <tr><td>AI 영상으로 오해</td><td>신뢰 하락, 자동 AI 라벨</td><td>설명란에 "Music by PRAN · Visuals rendered in code, no generative AI"를 넣고 제작 과정을 가끔 공개합니다.</td></tr>
+      <tr><td>해외 동명 작곡가 pran</td><td>음원이 다른 아티스트 페이지에 섞이고, 검색에서 밀림</td><td>새 아티스트 프로필로 발매하고 발매 뒤 사이트마다 확인, 섞이면 RouteNote에 분리 요청. Spotify for Artists로 프로필을 인증하고 모든 링크·소개에 @pran.sound를 씁니다.</td></tr>
+      <tr><td>렌더 PC 문제</td><td>제작 지연</td><td>장면 코드는 git, 완성본은 드라이브에 두어 다른 PC에서도 같은 명령으로 다시 렌더합니다.</td></tr>
+    </tbody>
+  </table></div>
+  </div>
+  </details>
+</div></section>
+
+<section id="thisweek"><div class="wrap">
+  <details class="fold" open>
+  <summary class="sec-head"><span class="label">15 · 실행</span><h2>이번 주 할 일 (12.01 – 12.07)</h2><span class="sec-desc">체크 표시는 이 브라우저에만 저장됩니다.</span></summary>
+  <div class="fold-body">
+  <div class="check" id="checklist">
+    <label><input type="checkbox" data-k="c1"><span>YouTube 채널을 이름 PRAN, 핸들 @pran.sound로 만들고 채널 ID(UC…) 확보, 배너·프로필·소개글(영/한) 완성</span><span class="tag own-o">운영</span></label>
+    <label><input type="checkbox" data-k="c2"><span>Instagram 프로페셔널 계정(음악가)과 TikTok 계정을 @pran.sound로 만들고 프로필 통일</span><span class="tag own-o">운영</span></label>
+    <label><input type="checkbox" data-k="c3"><span>RouteNote 가입·W-8BEN 제출, 채널 ID로 allowlist 요청(Korea@routenote.com). 서면 확인 전에는 YouTube 스토어를 켜지 않기</span><span class="tag own-f">친구</span></label>
+    <label><input type="checkbox" data-k="c4"><span>12.02까지 02~08번(All I Wanna Do, Attractive, Do U Wanna Come, DRIVE ON, Latter, Light Up, Movie) 마스터 음원·크레딧을 드라이브에 올리고 01~08번을 RouteNote에 일괄 제출(01~04번은 12.18 EP)</span><span class="tag own-f">친구</span></label>
+    <label><input type="checkbox" data-k="c9"><span>저작권 신청은 유튜브 공개 뒤에 (12.01 저작권협회 공식 답변): 01번은 12.09부터, 핵심곡 3~5곡 (cros.or.kr, 곡당 23,600원, 7일)</span><span class="tag own-f">친구</span></label>
+    <label><input type="checkbox" data-k="c5"><span>01 Take to us 최종 마스터 음원 확인 (있으면 교체 렌더)</span><span class="tag own-f">친구</span></label>
+    <label><input type="checkbox" data-k="c10"><span>RouteNote 첫 등록 때 아티스트를 '새 프로필' PRAN으로 만들기(해외 동명 작곡가 pran과 분리). 12.18 EP가 나오면 Spotify·Apple Music·YouTube Music에서 우리 곡이 다른 pran 페이지에 붙지 않았는지 확인</span><span class="tag own-o">운영</span></label>
+    <label><input type="checkbox" data-k="c6"><span>장면 템플릿화: 곡 설정만 바꿔 롱폼·쇼츠를 만드는 구조</span><span class="tag own-c">Claude</span></label>
+    <label><input type="checkbox" data-k="c7"><span>02·03번 시안 → 렌더 → 드라이브 업로드</span><span class="tag own-c">Claude</span></label>
+    <label><input type="checkbox" data-k="c8"><span>12.08(화) 01번 롱폼(유튜브)·쇼츠C(인스타·틱톡), 12.09(수)·12.10(목) 쇼츠A·B(세 플랫폼) 예약 업로드</span><span class="tag own-o">운영</span></label>
+    <label><input type="checkbox" data-k="c11"><span>01번 쇼츠C(12.08 인스타·틱톡 전용) 구간을 '쇼츠 구간' 탭으로 보내기 (비워 두면 Claude가 고름)</span><span class="tag own-f">친구</span></label>
+  </div>
+  </div>
+  </details>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p>근거: 프로젝트 리서치(research/00~06), 2026.11.30 조사(각 표의 출처 링크). 목표와 수익은 계획용 추정입니다. 4주마다 실제 지표로 고칩니다.</p>
+</div></footer>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  async function copyText(text, toastEl, fallbackEl) {
+    try { await navigator.clipboard.writeText(text); toastEl.textContent = '복사했습니다.'; }
+    catch (e) {
+      if (fallbackEl) { fallbackEl.hidden = false; fallbackEl.focus(); fallbackEl.select(); }
+      toastEl.textContent = '자동 복사가 막혀 글을 선택해 두었습니다. Ctrl+C(휴대폰은 길게 눌러 복사)로 복사하세요.';
+    }
+    clearTimeout(toastEl._t); toastEl._t = setTimeout(() => { toastEl.textContent = ''; }, 4000);
+  }
+
+  // ---------- 캘린더 ----------
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const key = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const md = d => `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, '0')}`;
+  const WD = ['일', '월', '화', '수', '목', '금', '토'];
+  const pad2 = n => String(n).padStart(2, '0');
+  const PREP0 = new Date(2026, 10, 30), FIRST = new Date(2026, 11, 8), N = 20, RECV = 21, DIST = 19, BULK = 8, BULK_DAY = new Date(2026, 11, 2), EP_DAY = new Date(2026, 11, 18);
+  // 롱폼 자리는 화·금. 12월·1월의 마지막 자리는 신곡 대신 모아듣기, 20곡이 끝나면 2월 마지막 자리(2.26)에 Top 10
+  const slots = []; for (let d = new Date(FIRST); d <= new Date(2027, 1, 28); d = addDays(d, 1)) if (d.getDay() === 2 || d.getDay() === 5) slots.push(new Date(d));
+  const lastOfMonth = d => slots.filter(x => x.getMonth() === d.getMonth() && x.getFullYear() === d.getFullYear()).pop().getTime() === d.getTime();
+  const longs = [], MIX = [];
+  for (const d of slots) { if (longs.length >= N) break;
+    if (lastOfMonth(d) && (d.getMonth() === 11 || d.getMonth() === 0)) { MIX.push({ d, vol: MIX.length + 1, from: MIX.length ? MIX[MIX.length - 1].to + 1 : 1, to: longs.length }); continue; }
+    longs.push(d); }
+  const TOP10 = new Date(2027, 1, 26);
+  const TITLES = ['Take to us', 'All I Wanna Do', 'Attractive', 'Do U Wanna Come', 'DRIVE ON', 'Latter', 'Light Up', 'Movie', 'O-PEN', 'Sick of it', 'SynthWave', 'Title', 'About Time(DEMO)', 'Before(DEMO)', 'Calling(DEMO)', 'Lofi(DEMO)', 'Sthboutus(DEMO)', 'Wish(DEMO)'];  // 12.01 공개 순번(드라이브 00_받은 음원 번호, DEMO는 뒤로)
+  const songs = longs.map((d, i) => ({ n: i + 1, L: d, S1: addDays(d, 1), S2: addDays(d, 2), S3: d.getDay() === 5 ? addDays(d, 3) : null, R: addDays(d, -RECV), D: addDays(d, -DIST) }));
+  const ev = {}; const push = (d, html) => { (ev[key(d)] = ev[key(d)] || []).push(html); };
+  const firstDay = new Date(2026, 11, 1);
+  songs.forEach(s => {
+    const n = pad2(s.n);
+    const t = TITLES[s.n - 1] ? ' ' + TITLES[s.n - 1] : '';
+    push(s.L, `<span class="chip L" title="${n}번${t} 롱폼 19:00 (유튜브)">L${n}</span>`);
+    push(s.L, `<span class="chip S3" title="${n}번${t} 쇼츠C 19:00 (인스타·틱톡만)">S${n}·C</span>`);
+    push(s.S1, `<span class="chip S" title="${n}번${t} 쇼츠A (세 플랫폼)">S${n}·A</span>`);
+    push(s.S2, `<span class="chip S" title="${n}번${t} 쇼츠B (세 플랫폼)">S${n}·B</span>`);
+    if (s.S3) push(s.S3, `<span class="chip S2" title="${n}번${t} 쇼츠D (유튜브만, 선택)">S${n}·D</span>`);
+    if (s.n > BULK) push(s.R, `<span class="chip R" title="${n}번 음원·크레딧·메시지 수신 마감">↓${n}</span>`);
+  });
+  ['채널', '제출', '템플릿', '재고'].forEach((t, i) => push(addDays(firstDay, i), `<span class="chip P">${t}</span>`));
+  push(BULK_DAY, '<span class="chip R" title="02~08번 음원·크레딧 수신, 01~08번 일괄 제출">↓02–08</span>');
+  push(EP_DAY, '<span class="chip E" title="01~04번 EP 음원 발매 18:00">EP 01–04</span>');
+  MIX.forEach(m => push(m.d, `<span class="chip C" title="모아듣기 Vol.${m.vol} (${pad2(m.from)}~${pad2(m.to)}) 19:00">MIX ${m.vol}</span>`));
+  push(TOP10, '<span class="chip C" title="Top 10 19:00">TOP 10</span>');
+  for (let d = addDays(TOP10, 1); d <= addDays(TOP10, 2); d = addDays(d, 7)) push(d, '<span class="chip V" title="YouTube 작곡 라이브 21:00 — 20곡 공개 뒤, 팔로워가 충분히 모이면 시작">LIVE</span>');  // 12.01: 라이브는 모든 곡 공개 뒤로
+  const cal = $('#cal'); const today = new Date(); today.setHours(0, 0, 0, 0);
+  let html = '<div class="hd">주</div>' + ['월', '화', '수', '목', '금', '토', '일'].map(w => `<div class="hd">${w}</div>`).join('');
+  const lastDay = addDays(TOP10, 2);
+  for (let w = 0, mon = new Date(PREP0); mon <= lastDay; w++, mon = addDays(mon, 7)) {
+    html += `<div class="wk">${w === 0 ? '준비' : w + '주차'}<br>${md(mon)}</div>`;
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(mon, i), cls = [d.getTime() === today.getTime() ? 'today' : '', d < today ? 'past' : ''].join(' ');
+      html += `<div class="${cls}" role="gridcell" aria-label="${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일"><span class="dt">${d.getDate() === 1 || (w === 0 && i === 0) ? (d.getMonth() + 1) + '/' : ''}${d.getDate()}</span>${(ev[key(d)] || []).join('')}</div>`;
+    }
+  }
+  cal.innerHTML = html;
+  const fmt = d => `${md(d)} (${WD[d.getDay()]})`;
+  $('#songTable tbody').innerHTML = songs.map(s => {
+    const n = pad2(s.n), first = s.n === 1;
+    const bulk = `<span class="warn">${fmt(BULK_DAY)}</span>`;
+    const recv = first ? '<span class="ok">롱폼·쇼츠A·B 완성</span> · 쇼츠C 구간 대기' : (s.n <= BULK ? bulk : fmt(s.R));
+    const dist = s.n <= BULK ? bulk : fmt(s.D);
+    const st = s.n <= 3 ? `영상 먼저 · ${fmt(EP_DAY)} EP` : s.n === 4 ? `${fmt(EP_DAY)} EP 발매` : `${fmt(s.L)} 18:00`;
+    return `<tr><td class="mono">${n}${TITLES[s.n - 1] ? ' ' + TITLES[s.n - 1] : ''}</td><td class="mono">${fmt(s.L)} 19:00</td><td class="mono">${fmt(s.S1)}</td><td class="mono">${fmt(s.S2)}</td><td class="mono">${s.S3 ? fmt(s.S3) : '—'}</td><td class="mono">${recv}</td><td class="mono">${dist}</td><td class="mono">${st}</td></tr>`;
+  }).join('') + '';
+  { const tb = $('#songTable tbody'); const rows = [...tb.children]; const at = d => d.getTime();
+    const extra = [...MIX.map(m => ({ d: m.d, html: `<tr><td>모아듣기 Vol.${m.vol} (${pad2(m.from)}~${pad2(m.to)})</td><td class="mono">${fmt(m.d)} 19:00</td><td>${fmt(addDays(m.d, 1))} 하이라이트(선택)</td><td>—</td><td>—</td><td>—</td><td>배급 없음</td><td>기존 롱폼 이어붙이기</td></tr>` })),
+      { d: TOP10, html: `<tr><td>Top 10</td><td class="mono">${fmt(TOP10)} 19:00</td><td>${fmt(addDays(TOP10, 1))} 하이라이트(선택)</td><td>—</td><td>—</td><td>—</td><td>배급 없음</td><td>2.23까지 공개 후 7일 지표로 선정</td></tr>` }];
+    const all = rows.map((r, i) => ({ d: songs[i].L, el: r })).concat(extra.map(x => { const t = document.createElement('tbody'); t.innerHTML = x.html; return { d: x.d, el: t.firstElementChild }; }));
+    all.sort((a, b) => at(a.d) - at(b.d)); tb.textContent = ''; all.forEach(x => tb.appendChild(x.el)); }
+
+  // ---------- 드라이브 ----------
+  $('#copyDrive').addEventListener('click', () => copyText($('#driveLink').textContent.trim(), $('#driveToast')));
+
+  // ---------- 메시지 템플릿 (탭: 새 영상 의뢰 = 하네스 복사만 / 쇼츠 구간 / 결과물 피드백, 시간은 밀리초까지) ----------
+  const out = $('#msgOut'), TABKEY = 'pran-template-tab';
+  const REP = {
+    fixes: { cls: 'rep-item', fields: [['from', '시작', '0:13.000', 1], ['to', '끝', '0:16.000', 1], ['what', '고칠 점', '예: 라이저에 맞춰 가운데로 모였다가 빵 터지게']] },
+    fbRefs: { cls: 'rep-item ref', fields: [['url', '링크', 'https://www.instagram.com/reel/...'], ['note', '참고할 점', '예: 이 영상처럼 천천히 돌게']] },
+  };
+  let uid = 0, cur = 'req';
+  const toSec = v => { const m = String(v || '').trim().replace(',', '.').match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/); return m ? Number(m[1] || 0) * 60 + parseFloat(m[2]) : null; };
+  const fmtT = x => { const ms = Math.max(0, Math.round(x * 1000)), r = ms % 60000; return `${Math.floor(ms / 60000)}:${pad2(Math.floor(r / 1000))}.${String(r % 1000).padStart(3, '0')}`; };
+  const tt = v => { const x = toSec(v); return x == null ? v : fmtT(x); };  // 0:13.5, 13.5, 1:02.25 → m:ss.mmm
+  function addRow(kind, val = {}) {
+    const box = $('#' + kind), spec = REP[kind], div = document.createElement('div'); div.className = spec.cls; div.dataset.kind = kind;
+    spec.fields.forEach(([k, lab, ph, time]) => {
+      const id = `r-${kind}-${uid++}`, l = document.createElement('label'); l.htmlFor = id; l.textContent = lab;
+      const inp = document.createElement('input'); inp.id = id; inp.dataset.k = k; inp.placeholder = ph; inp.value = val[k] || ''; if (time) { inp.inputMode = 'decimal'; inp.dataset.time = '1'; } l.appendChild(inp); div.appendChild(l);
+    });
+    const rm = document.createElement('button'); rm.type = 'button'; rm.textContent = '삭제'; rm.setAttribute('aria-label', '이 줄 삭제');
+    rm.addEventListener('click', () => { div.remove(); if (!box.children.length) addRow(kind); update(); }); div.appendChild(rm);
+    box.appendChild(div);
+  }
+  function readRows(kind) { return [...$('#' + kind).children].map(div => { const o = {}; div.querySelectorAll('input').forEach(i => { o[i.dataset.k] = i.value.trim(); }); return o; }); }
+  const sec = (L, t, lines) => { const x = lines.filter(Boolean); if (x.length) L.push('', `■ ${t}`, ...x); };
+  const span = r => { const a = r.from && tt(r.from), b = r.to && tt(r.to); return a && b ? `${a}~${b}` : (a || b); };
+  const head = o => (o.no ? `#${o.no.replace(/^#/, '')} ` : '') + `「${o.title || '제목 미정'}」`;
+  const links = rows => rows.filter(r => r.url || r.note).map((r, i) => `${i + 1}) ${r.url || '(링크 없음)'}${r.note ? ' — ' + r.note : ''}`);
+  function buildFb(o) {
+    const L = [`[PRAN 피드백] ${head(o)} · ${o.kind}${o.file ? ' · 폴더: ' + o.file : ''}`];
+    sec(L, '전체 평가', [`· ${o.verdict}`]);
+    sec(L, '좋은 점·꼭 남길 것', [o.keep]);
+    sec(L, '시간별 고칠 점 (영상 시간)', o.fixes.filter(r => r.from || r.to || r.what).map((r, i) => `${i + 1}) ${span(r) || '(시간 미정)'}${r.what ? ' — ' + r.what : ''}`));
+    sec(L, '전체적으로 바꿀 점', [o.overall]);
+    sec(L, '참고 링크', links(o.fbRefs));
+    sec(L, '기타', [o.memo]);
+    return L.join('\n');
+  }
+  const EXAMPLE_FB = {
+    no: '01', title: 'Take to us', kind: '롱폼', file: '롱폼 3차', verdict: '조금만 고치면 돼요',
+    keep: '15초에 확 꺼지는 건 잘 반영됐어요. 16초쯤 가운데서 빵 터지는 건 너무 좋으니 빼지 마세요.',
+    fixes: [{ from: '0:00.000', to: '', what: '물결이 2초부터 나오는데, 0초부터 메인 신스에 맞춰 8박자로 나오게' }, { from: '0:13.250', to: '0:15.000', what: '라이저에 맞춰 가운데로 빨려 들어가듯 모였다가 15초에 빵' }, { from: '1:20.000', to: '', what: '공전하던 오브젝트가 조금 늦게 사라져요. 나무에 흡수되며 사라지게' }],
+    overall: '양옆에 무작위로 터지는 효과는 불꽃놀이보다 물의 파동처럼',
+    fbRefs: [], memo: '예시입니다(01번 롱폼 3차를 보고 실제로 보낸 피드백을 옮김). 보낼 때는 모두 지우고 새로 채워 주세요.'
+  };
+  const shLen = (o, i) => { const a = toSec(o[`s${i}from`]), b = toSec(o[`s${i}to`]); return a == null || b == null ? null : Math.round((b - a) * 1000) / 1000; };
+  const shDate = o => { const d = o.date ? new Date(o.date + 'T00:00:00') : null; return d && !isNaN(d) ? d : null; };
+  const SH = { 1: { k: 'A', off: 1, need: '필수', where: '세 플랫폼' }, 2: { k: 'B', off: 2, need: '필수', where: '세 플랫폼' }, 3: { k: 'C', off: 0, need: '필수', where: '인스타·틱톡만' }, 4: { k: 'D', off: 3, need: '선택', where: '유튜브만' } };  // 12.01: C = 롱폼 날 인스타·틱톡 전용, D = 금요일 곡 월요일 유튜브
+  const shDue = (o, i) => { const d = shDate(o), off = SH[i].off, w = WD[((o.day === '금요일' ? 5 : 2) + off) % 7]; return d ? fmt(addDays(d, off)) + (off ? '' : ' 19:00') : off ? `D+${off} (${w})` : `롱폼 날 (${w}) 19:00`; };
+  function buildSh(o) {
+    const fri = o.day === '금요일', d = shDate(o);
+    const L = [`[PRAN 쇼츠 구간] ${head(o)} · ${o.day} 롱폼${d ? ' ' + fmt(d) : ''}`];
+    [1, 2, 3, 4].forEach(i => {
+      const f = o[`s${i}from`], t = o[`s${i}to`], w = o[`s${i}why`];
+      if (i === 4 && (!fri || !(f || t || w))) return;
+      const len = shLen(o, i), bad = len != null && (len < 12 || len > 20);
+      const body = f || t ? `${span({ from: f, to: t })}${len != null ? ` (${len.toFixed(3)}초${bad ? ', 12~20초 밖' : ''})` : ''}${w ? ' — ' + w : ''}` : `구간 미정 — Claude가 골라 주세요${w ? ' (' + w + ')' : ''}`;
+      sec(L, `쇼츠${SH[i].k} · ${SH[i].need} · ${SH[i].where} · ${shDue(o, i)}`, [body]);
+    });
+    sec(L, '기타', [o.memo]);
+    return L.join('\n');
+  }
+  function shAfter(o) {
+    const d = shDate(o), wd = d ? d.getDay() : -1;  // 공개일을 넣으면 요일을 그 날짜에 맞춘다
+    if (wd === 2 || wd === 5) { o.day = wd === 5 ? '금요일' : '화요일'; const sel = $('#h-day'); if (sel.value !== o.day) sel.value = o.day; }
+    $('#h-opt').hidden = o.day !== '금요일';
+    [1, 2, 3, 4].forEach(i => {
+      const el = $('#h-len' + i), len = shLen(o, i), bad = len != null && (len < 12 || len > 20);
+      el.textContent = `${len != null ? `길이 ${len.toFixed(3)}초${bad ? ' — 12~20초로 맞춰 주세요' : ''} · ` : ''}올릴 날: ${shDue(o, i)}`;
+      el.classList.toggle('warn', bad);
+    });
+  }
+  const EXAMPLE_SH = { no: '01', title: 'Take to us', day: '화요일', date: '2026-12-08', s1from: '0:28.250', s1to: '0:44.000', s1why: '드롭 앞뒤', s2from: '1:00.000', s2to: '1:20.000', s2why: '훅 전체 (리드 멜로디가 가장 큰 부분)', s3from: '0:12.000', s3to: '0:28.000', s3why: '라이저가 쌓이는 부분 (인스타·틱톡용)', memo: '예시입니다. 보낼 때는 모두 지우고 새로 채워 주세요.' };
+  const TABS = {
+    req: { tab: $('#tab-req'), panel: $('#panel-req') },  // 하네스 복사만 (12.04)
+    sh: { tab: $('#tab-sh'), panel: $('#panel-sh'), form: $('#shForm'), key: 'pran-shorts-v1', reps: [], build: buildSh, after: shAfter, ex: EXAMPLE_SH, label: '카톡에 붙여 넣을 쇼츠 구간 메시지 미리보기' },
+    fb: { tab: $('#tab-fb'), panel: $('#panel-fb'), form: $('#fbForm'), key: 'pran-feedback-v1', reps: ['fixes', 'fbRefs'], build: buildFb, ex: EXAMPLE_FB, label: '카톡에 붙여 넣을 피드백 메시지 미리보기' },
+  };
+  function readAll(t) { const o = {}; new FormData(t.form).forEach((v, k) => { o[k] = String(v).trim(); }); t.reps.forEach(k => { o[k] = readRows(k); }); return o; }
+  function update(name = cur) { const t = TABS[name]; if (!t.form) return; const o = readAll(t); if (t.after) t.after(o); store.set(t.key, o); if (name === cur) out.value = t.build(o); }
+  function load(name, o) {
+    const t = TABS[name]; t.form.reset(); t.reps.forEach(k => { $('#' + k).innerHTML = ''; });
+    if (o) Object.entries(o).forEach(([k, v]) => { if (typeof v === 'string' && t.form.elements[k]) t.form.elements[k].value = v; });
+    t.reps.forEach(k => { const rows = o && Array.isArray(o[k]) && o[k].length ? o[k] : [{}]; rows.forEach(r => addRow(k, r)); });
+    update(name);
+  }
+  function show(name, focus) {
+    cur = name;
+    Object.entries(TABS).forEach(([n, t]) => { const on = n === name; t.tab.setAttribute('aria-selected', String(on)); t.tab.tabIndex = on ? 0 : -1; t.panel.hidden = !on; });
+    const solo = !TABS[name].form; $('.tpl .preview').hidden = solo; $('.tpl').classList.toggle('solo', solo);
+    $('#msgLabel').textContent = TABS[name].label || ''; $('#msgToast').textContent = '';
+    if (focus) TABS[name].tab.focus();
+    store.set(TABKEY, name); update();
+  }
+  Object.entries(TABS).forEach(([n, t]) => {
+    t.tab.addEventListener('click', () => show(n));
+    if (!t.form) return;
+    t.form.addEventListener('input', () => update(n)); t.form.addEventListener('change', () => update(n));
+    t.form.addEventListener('submit', e => e.preventDefault());
+    // 시간 칸: 칸을 떠나면 m:ss.mmm으로 맞추고, ↑↓ 0.01초 · Shift+↑↓ 0.1초
+    t.form.addEventListener('change', e => { const i = e.target; if (i.dataset && i.dataset.time && i.value.trim()) i.value = tt(i.value); }, true);
+    t.form.addEventListener('keydown', e => {
+      const i = e.target; if (!i.dataset || !i.dataset.time || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+      e.preventDefault(); i.value = fmtT((toSec(i.value) || 0) + (e.shiftKey ? 0.1 : 0.01) * (e.key === 'ArrowUp' ? 1 : -1)); update(n);
+    });
+  });
+  $('#tplTabs').addEventListener('keydown', e => {
+    const names = Object.keys(TABS), i = names.indexOf(cur), n = names.length;
+    const j = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+    if (j === undefined) return;
+    e.preventDefault(); show(names[j], true);
+  });
+  document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => { addRow(b.dataset.add); update(); }));
+  $('#copyMsg').addEventListener('click', () => copyText(out.value, $('#msgToast'), out));
+  $('#copyAi').addEventListener('click', () => copyText($('#aiPrompt').value, $('#aiToast'), $('#aiPrompt')));
+  $('#fillEx').addEventListener('click', () => { if (!TABS[cur].form) return; load(cur, TABS[cur].ex); $('#msgToast').textContent = '예시를 채웠습니다.'; });
+  $('#resetForm').addEventListener('click', () => { if (!TABS[cur].form) return; load(cur, null); $('#msgToast').textContent = '모두 지웠습니다.'; });
+  load('sh', store.get(TABS.sh.key) || EXAMPLE_SH); load('fb', store.get(TABS.fb.key) || EXAMPLE_FB);
+  { const t0 = store.get(TABKEY); show(TABS[t0] ? t0 : 'req'); }
+
+  // ---------- 체크리스트 ----------
+  const CK = 'priancis-week0', st = store.get(CK) || {};
+  document.querySelectorAll('#checklist input').forEach(i => { i.checked = !!st[i.dataset.k]; i.addEventListener('change', () => { st[i.dataset.k] = i.checked; store.set(CK, st); }); });
+})();
+</script>
+
+<script>
+// ---------- 섹션 접기: 목차 링크·#주소로 열기, 모두 펼치기/접기, 인쇄할 때 모두 열기 ----------
+(() => {
+  try {
+    const folds = [...document.querySelectorAll('main details.fold')];
+    const btn = document.getElementById('foldAll');
+    const byHash = h => { try { return h && h.length > 1 ? document.getElementById(decodeURIComponent(h.slice(1))) : null; } catch (e) { return null; } };
+    const reveal = el => {
+      if (!el) return null;
+      const own = el.matches('section') ? el.querySelector('details.fold') : null;
+      if (own) own.open = true;
+      for (let p = el.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+      return el;
+    };
+    const sync = () => { if (btn) btn.textContent = folds.every(d => d.open) ? '모두 접기' : '모두 펼치기'; };
+    document.addEventListener('click', e => {
+      const a = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null;
+      if (a) reveal(byHash(a.getAttribute('href')));
+    });
+    window.addEventListener('hashchange', () => { const el = reveal(byHash(location.hash)); if (el) el.scrollIntoView(); });
+    const first = reveal(byHash(location.hash));
+    if (first) requestAnimationFrame(() => first.scrollIntoView());
+    folds.forEach(d => d.addEventListener('toggle', sync));
+    if (btn) {
+      btn.hidden = false;
+      btn.addEventListener('click', () => { const open = !folds.every(d => d.open); folds.forEach(d => { d.open = open; }); sync(); });
+      sync();
+    }
+    let reclose = [];
+    window.addEventListener('beforeprint', () => { reclose = [...document.querySelectorAll('details:not([open])')]; reclose.forEach(d => { d.open = true; }); });
+    window.addEventListener('afterprint', () => { reclose.forEach(d => { d.open = false; }); reclose = []; });
+  } catch (e) { /* 실패해도 각 섹션은 제목을 눌러 열 수 있다 */ }
+})();
+</script>
