@@ -851,10 +851,9 @@ footer { padding-block: 2.2rem 3rem; color: var(--muted); font-size: .85rem; }
     <span class="toast" id="driveToast" role="status"></span>
     <pre class="tree" aria-label="폴더 구조">곽동혁_음악_영상/
 ├─ 00_받은 음원/            친구가 올림 (곡마다 폴더 하나, 번호 = 공개 순서)
-│   ├─ 02_All I Wanna Do/   마스터 WAV · 레퍼런스 메모 · 가사(있으면)
-│   ├─ 03_Attractive/ … 12_Title/
-│   ├─ 13_About Time(DEMO)/ … 18_Wish(DEMO)/   데모는 뒤 순번
-│   └─ 새 곡 제목/          번호를 정하기 전에는 제목만 (정해지면 Claude가 번호를 붙임)
+│   ├─ 02_Sick of it/       마스터 WAV · 레퍼런스 메모 · 가사(있으면)
+│   ├─ All I Wanna Do/ … Wish(DEMO)/   공개 순서 미정 → 번호 없이 제목만
+│   └─ 새 곡 제목/          순서가 정해지면 Claude가 번호(03~)를 붙임
 ├─ 01_Take to us/          완성본 (렌더 끝나면 바로 올라감)
 │   ├─ 롱폼 6차/                 ← 버전마다 폴더 하나
 │   │   └─ take-to-us_long6_2160p60.mp4   4K 최종본 · 유튜브에 올릴 파일
@@ -1170,7 +1169,7 @@ footer { padding-block: 2.2rem 3rem; color: var(--muted); font-size: .85rem; }
     if (lastOfMonth(d) && (d.getMonth() === 11 || d.getMonth() === 0)) { MIX.push({ d, vol: MIX.length + 1, from: MIX.length ? MIX[MIX.length - 1].to + 1 : 1, to: longs.length }); continue; }
     longs.push(d); }
   const TOP10 = new Date(2027, 1, 26);
-  const TITLES = ['Take to us', 'All I Wanna Do', 'Attractive', 'Do U Wanna Come', 'DRIVE ON', 'Latter', 'Light Up', 'Movie', 'O-PEN', 'Sick of it', 'SynthWave', 'Title', 'About Time(DEMO)', 'Before(DEMO)', 'Calling(DEMO)', 'Lofi(DEMO)', 'Sthboutus(DEMO)', 'Wish(DEMO)'];  // 12.01 공개 순번(드라이브 00_받은 음원 번호, DEMO는 뒤로)
+  const TITLES = ['Take to us', 'Sick of it'];  // 공개 순서(12.05): 01·02만 확정, 나머지는 미정
   const songs = longs.map((d, i) => ({ n: i + 1, L: d, S1: addDays(d, 1), S2: addDays(d, 2), S3: d.getDay() === 5 ? addDays(d, 3) : null, R: addDays(d, -RECV), D: addDays(d, -DIST) }));
   const ev = {}; const push = (d, html) => { (ev[key(d)] = ev[key(d)] || []).push(html); };
   const firstDay = new Date(2026, 11, 1);
