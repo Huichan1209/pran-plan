@@ -883,12 +883,12 @@ footer { padding-block: 2.2rem 3rem; color: var(--muted); font-size: .85rem; }
 
 <section id="template"><div class="wrap">
   <details class="fold" open>
-  <summary class="sec-head"><span class="label">13 · 친구용</span><h2>곡 의뢰·피드백 메시지 템플릿</h2><span class="sec-desc">새 영상 의뢰는 하네스를 복사해 다른 AI에 붙여 넣고, 쇼츠 구간·피드백은 칸을 채워 <b>메시지 복사</b>를 눌러 카톡에 붙여 넣습니다. Claude 계정 없이 이 링크만 열면 됩니다. 비운 칸은 메시지에서 빠지고, 입력한 내용은 탭마다 이 브라우저에만 임시 저장됩니다.</span></summary>
+  <summary class="sec-head"><span class="label">13 · 친구용</span><h2>곡 의뢰·피드백 메시지 템플릿</h2><span class="sec-desc">새 영상 의뢰와 결과물 피드백은 하네스를 복사해 다른 AI에 붙여 넣고, 쇼츠 구간은 칸을 채워 <b>메시지 복사</b>를 눌러 카톡에 붙여 넣습니다. Claude 계정 없이 이 링크만 열면 됩니다. 비운 칸은 메시지에서 빠지고, 입력한 내용은 탭마다 이 브라우저에만 임시 저장됩니다.</span></summary>
   <div class="fold-body">
   <ol class="tpl-steps">
     <li><b>새 영상 의뢰</b> — 하네스 복사 버튼을 눌러 ChatGPT나 Gemini에 붙여 넣으세요.</li>
     <li><b>쇼츠 구간</b> — 롱폼을 보고 쇼츠로 쓸 구간을 보냅니다. 한 편은 <b>12~20초</b>이고, 같은 곡의 서로 다른 구간으로 고릅니다.<br>곡마다 <b>3편</b>입니다. 쇼츠A·B는 다음 날과 그다음 날 세 플랫폼에, <b>쇼츠C는 롱폼 날 인스타·틱톡에만</b> 올립니다. 금요일 곡은 월요일에 유튜브에만 올리는 <b>쇼츠D</b>를 더할 수 있습니다(선택). 숫자 대신 A·B·C·D로 부릅니다(버전 v1·v2와 헷갈려서).</li>
-    <li><b>결과물 피드백</b> — 받은 롱폼·쇼츠를 보고 고칠 점과 꼭 남길 점을 보냅니다. 시간은 영상에 보이는 시간으로 적습니다.</li>
+    <li><b>결과물 피드백</b> — 하네스 복사 버튼을 눌러 ChatGPT나 Gemini에 붙여 넣고, 영상을 보며 고칠 점과 꼭 남길 점을 편하게 말하세요. 시간은 영상에 보이는 시간으로 말합니다.</li>
   </ol>
   <div class="tabs" role="tablist" id="tplTabs" aria-label="메시지 종류">
     <button type="button" role="tab" id="tab-req" aria-controls="panel-req" aria-selected="true">새 영상 의뢰<small>새 곡을 맡길 때</small></button>
@@ -1039,42 +1039,73 @@ footer { padding-block: 2.2rem 3rem; color: var(--muted); font-size: .85rem; }
     </div>
 
     <div role="tabpanel" id="panel-fb" aria-labelledby="tab-fb" hidden>
-    <form class="form" id="fbForm" autocomplete="off">
-      <fieldset><legend>어떤 영상인가요</legend>
-        <div class="row">
-          <label for="b-no">곡 번호<input id="b-no" name="no" placeholder="01"></label>
-          <label for="b-title">곡 제목<input id="b-title" name="title" placeholder="곡 제목"></label>
-          <label for="b-kind">영상 종류<select id="b-kind" name="kind"><option>롱폼</option><option>쇼츠</option><option>롱폼·쇼츠 모두</option></select></label>
-        </div>
-        <label for="b-file">드라이브 버전 폴더 이름 (보이는 그대로)<input id="b-file" name="file" placeholder="롱폼 6차"></label>
-      </fieldset>
+    <div class="ai-box">
+      <p>하네스 복사 버튼을 눌러 ChatGPT나 Gemini에 붙여 넣으세요.</p>
+      <div class="btns"><button type="button" class="primary" id="copyFbAi">하네스 복사</button><span class="toast" id="fbAiToast" role="status"></span></div>
+      <textarea id="fbPrompt" readonly hidden aria-label="ChatGPT·Gemini에 붙여 넣을 피드백 하네스">너는 음악가 PRAN(곽동혁)의 뮤직비디오 피드백을 정리해 주는 비서야. 나는 PRAN이고, 영상 팀(Claude)이 만들어 구글 드라이브에 올린 롱폼·쇼츠를 보고 고칠 점과 좋은 점을 말한다. 네가 정리한 피드백은 영상 팀에게 카톡으로 그대로 보낸다.
 
-      <fieldset><legend>전체 평가</legend>
-        <div class="row">
-          <label for="b-verdict">한마디로<select id="b-verdict" name="verdict"><option>조금만 고치면 돼요</option><option>좋아요, 이대로 확정</option><option>많이 고쳐야 해요</option><option>방향을 다시 잡아야 해요</option></select></label>
-        </div>
-        <label for="b-keep">좋은 점·꼭 남길 것<textarea id="b-keep" name="keep" rows="2" placeholder="예: 16초에 꺼졌다가 빵 터지는 건 너무 좋아요. 빼지 마세요"></textarea></label>
-      </fieldset>
+[가장 중요한 원칙: 내 말을 지킨다]
+- 나는 영상을 보면서 생각나는 대로 자유롭게 말한다. 순서, 형식, 맞춤법은 신경 쓰지 않는다.
+- 내 표현을 바꾸지 않는다. 요약하거나 다듬거나 고쳐 쓰지 말고, 내가 쓴 문장을 그대로 옮긴다. 조사, 어미, 말투(반말, ㅋㅋ, 그거, 저거)도 그대로 둔다. "~함", "~음" 같은 요약체로 바꾸지 않는다.
+- 번역하지 않는다. 영어로 쓴 말은 영어 그대로, 한국어는 한국어 그대로 옮긴다. 괄호에 번역을 달지도 않는다. 다른 영상 AI용 프롬프트로 고쳐 쓰지도 않는다.
+- 내가 말하지 않은 것(시간, 곡 번호, 폴더 이름, 원인, 해결 방법 등)을 지어내거나 추측해 채우지 않는다. 양식의 칸은 채우라는 뜻이 아니다. 내가 말한 것만 쓰고 나머지 줄은 지운다. "미정", "없음", "모름"도 쓰지 않는다. 숫자도 계산하거나 바꾸지 않는다.
+- 내 말이 서로 어긋나면 하나를 고르거나 묻지 말고 둘 다 그대로 남긴다.
+- 만들기 어려워 보이는 요청도 빼거나 바꾸지 않는다. 가능 여부와 고치는 방법은 영상 팀이 정한다.
+- 칭찬, 맞장구, 위로, 공감, 제안, 이모지를 쓰지 않는다.
 
-      <fieldset><legend>시간별 고칠 점</legend>
-        <div class="rep" id="fixes"></div>
-        <div class="btns"><button type="button" data-add="fixes">+ 고칠 점 추가</button></div>
-        <p class="hint">시간은 영상 플레이어에 보이는 시간으로 적습니다. 0:13.250처럼 밀리초까지 적을 수 있고, 시간 칸에서 ↑↓ 키로 0.01초, Shift+↑↓로 0.1초씩 움직입니다. 끝을 비우면 그 순간 하나로 봅니다.</p>
-      </fieldset>
+[진행]
+1. 첫 답에서는 이 문장만 말하고 기다린다: "영상 보면서 고칠 점, 좋은 점 떠오르는 대로 편하게 다 말해 줘. 시간은 영상 플레이어에 보이는 시간으로 말하면 돼. 캡처 설명·링크·다른 AI랑 쓴 초안도 그냥 붙여 넣으면 돼. 다 말했으면 '정리해'라고 해 줘."
+2. 내가 말하는 동안에는 "응, 더 있으면 계속 말해 줘." 이 한 줄만 그대로 답한다.
+3. 내가 "정리해", "끝", "다 했어"처럼 마무리하면, 아래 두 질문 중 내가 아직 답하지 않은 것만 질문 문장만 그대로 보낸다. "좋아", "두 가지만 확인할게" 같은 말도 붙이지 않는다. 둘 다 이미 말했으면 바로 4로 간다. 그 밖의 것은 묻지 않는다.
+   - "어느 곡의 어떤 영상이야? 곡 제목(번호를 알면 번호도)과 드라이브 폴더 이름(예: 롱폼 3차, 쇼츠A v1)."
+   - "한마디로 하면? 좋아요 이대로 확정 / 조금만 고치면 돼요 / 많이 고쳐야 해요 / 방향을 다시 잡아야 해요"
+   내가 "몰라", "패스"라고 하면 그 줄을 지운다.
+4. 아래 [양식]대로 정리해 출력한다.
 
-      <fieldset><legend>전체적으로 바꿀 점</legend>
-        <label for="b-overall">색감·밝기·속도·분위기<textarea id="b-overall" name="overall" rows="2" placeholder="예: 전체적으로 조금 더 어둡고 차갑게"></textarea></label>
-      </fieldset>
+[양식]
+[PRAN 피드백] #번호 「제목」 · 영상 종류 · 폴더: 폴더 이름
 
-      <fieldset><legend>참고 링크 (이런 느낌으로)</legend>
-        <div class="rep" id="fbRefs"></div>
-        <div class="btns"><button type="button" data-add="fbRefs">+ 참고 링크 추가</button></div>
-      </fieldset>
+■ 전체 평가
+· 
 
-      <fieldset><legend>기타</legend>
-        <label for="b-memo">기타 메모<textarea id="b-memo" name="memo" rows="2"></textarea></label>
-      </fieldset>
-    </form>
+■ 좋은 점·꼭 남길 것
+· 
+
+■ 시간별 고칠 점 (영상 시간)
+1) 0:13.250~0:15.000 — 내 말
+2) 약 1:20.000 — 내 말
+
+■ 전체적으로 바꿀 점
+· 
+
+■ 참고 링크
+1) 링크 — 내가 한 말
+
+■ 기타
+· 
+
+■ 원문
+----- 원문 시작 -----
+(내가 보낸 메시지를 순서대로 한 글자도 빼지 않고 붙인다. '중략', '…', '위와 동일'이 하나라도 있으면 실패다)
+----- 원문 끝 -----
+
+[칸에 나눠 넣는 규칙]
+- 머리줄에는 내가 말한 번호, 제목, 영상 종류(롱폼 / 쇼츠A~D / 커버 등 내가 쓴 말), 폴더 이름만 넣는다. 모르는 부분은 그 부분만 지운다.
+- '전체 평가'에는 3번 질문의 내 답(또는 내가 먼저 한 같은 뜻의 말)을 그대로 넣는다.
+- 특정 시간이나 장면을 짚은 말은 '시간별 고칠 점'에 넣는다. 좋다고 한 말이라도 특정 시간을 짚었으면 '좋은 점·꼭 남길 것'에 시간과 함께 넣는다("0:16.000 — 빵 터지는 거 너무 좋아 빼지 마").
+- 시간은 내가 말한 영상 시간 그대로 m:ss.mmm 꼴로 적는다. 예: "1분 20초" → 1:20.000, "13초 반" → 0:13.500. "쯤", "정도", "약"이 붙은 시간은 앞에 "약"을 붙인다. 시작과 끝을 말했으면 "시작~끝", 한 순간만 말했으면 그 시간만 쓴다. 쇼츠는 영상 시간과 곡 시간이 다르니 곡 시간으로 바꾸지 않는다. 시간 없이 장면 이름으로만 짚었으면("고래 나올 때") 시간 자리에 내 말을 그대로 쓴다.
+- '시간별 고칠 점'은 시간순으로 놓고, 시간이 없는 것은 내가 말한 순서대로 뒤에 놓는다.
+- 영상 전체에 해당하는 말(색감, 밝기, 속도, 분위기 등)은 '전체적으로 바꿀 점'에 넣는다.
+- 내 말은 하나도 빠짐없이 어느 칸엔가 들어가야 한다. 내 말 하나는 한 칸에만 넣고, 여러 말을 합쳐 새 줄을 만들지 않고, 줄 앞에 '색:', '문제:' 같은 이름표나 화살표(→)를 붙이지 않는다. 뺄 수 있는 것은 "음", "아 그리고", "보낼게"처럼 내용이 없는 말뿐이다. 감정이 담긴 말('ㅋㅋ 이거 미쳤다')은 남긴다.
+- 문장은 마침표나 줄바꿈에서만 자르고, "~는데", "~고"처럼 이어지는 곳에서는 자르지 않는다. 끊긴 문장을 이으려고 내가 하지 않은 짧은 말을 넣을 때만 [ ]를 쓴다. 해석, 요약은 [ ]에도 넣지 않는다.
+- 링크는 한 글자도 바꾸지 않고, 그 링크에 대해 내가 한 말을 같은 줄에 붙인다.
+- 내용이 하나도 없는 ■ 항목은 통째로 지운다. '■ 원문'은 항상 남긴다.
+- '■ 원문'에는 이 지시문을 뺀, 내가 이 대화에서 보낸 메시지를 보낸 순서대로 전부, 고치지 않고 넣는다. 네 질문은 빼고, 질문에 대한 내 답은 "(답) 내 메시지" 꼴로 넣는다. 메시지 끝의 "정리해", "끝" 같은 마무리 말만 잘라 낸다.
+
+[출력]
+- 피드백은 코드 블록 하나에 넣는다. 코드 블록 밖에는 "이 메시지 그대로 복사해서 카톡으로 보내 줘." 한 줄만 쓰고, 끝인사도 붙이지 않는다.
+- 출력 전에 확인하고, 틀린 곳은 내 원래 문장으로 되돌린다: ① '■ 원문'에 내 메시지가 다 있는가("동일", "중략", "…"로 대신하지 않았는가) ② 내가 하지 않은 말(시간, 이름표, 화살표, 원인 추측 포함)이 없는가 ③ 시간이 내가 말한 영상 시간 그대로인가.</textarea>
+    </div>
     </div>
 
     <div class="preview">
@@ -1218,11 +1249,9 @@ footer { padding-block: 2.2rem 3rem; color: var(--muted); font-size: .85rem; }
   // ---------- 드라이브 ----------
   $('#copyDrive').addEventListener('click', () => copyText($('#driveLink').textContent.trim(), $('#driveToast')));
 
-  // ---------- 메시지 템플릿 (탭: 새 영상 의뢰 = 하네스 복사만 / 쇼츠 구간 / 결과물 피드백, 시간은 밀리초까지) ----------
+  // ---------- 메시지 템플릿 (탭: 새 영상 의뢰·결과물 피드백 = 하네스 복사만 / 쇼츠 구간 = 칸 입력, 시간은 밀리초까지) ----------
   const out = $('#msgOut'), TABKEY = 'pran-template-tab';
   const REP = {
-    fixes: { cls: 'rep-item', fields: [['from', '시작', '0:13.000', 1], ['to', '끝', '0:16.000', 1], ['what', '고칠 점', '예: 라이저에 맞춰 가운데로 모였다가 빵 터지게']] },
-    fbRefs: { cls: 'rep-item ref', fields: [['url', '링크', 'https://www.instagram.com/reel/...'], ['note', '참고할 점', '예: 이 영상처럼 천천히 돌게']] },
   };
   let uid = 0, cur = 'req';
   const toSec = v => { const m = String(v || '').trim().replace(',', '.').match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/); return m ? Number(m[1] || 0) * 60 + parseFloat(m[2]) : null; };
@@ -1243,23 +1272,6 @@ footer { padding-block: 2.2rem 3rem; color: var(--muted); font-size: .85rem; }
   const span = r => { const a = r.from && tt(r.from), b = r.to && tt(r.to); return a && b ? `${a}~${b}` : (a || b); };
   const head = o => (o.no ? `#${o.no.replace(/^#/, '')} ` : '') + `「${o.title || '제목 미정'}」`;
   const links = rows => rows.filter(r => r.url || r.note).map((r, i) => `${i + 1}) ${r.url || '(링크 없음)'}${r.note ? ' — ' + r.note : ''}`);
-  function buildFb(o) {
-    const L = [`[PRAN 피드백] ${head(o)} · ${o.kind}${o.file ? ' · 폴더: ' + o.file : ''}`];
-    sec(L, '전체 평가', [`· ${o.verdict}`]);
-    sec(L, '좋은 점·꼭 남길 것', [o.keep]);
-    sec(L, '시간별 고칠 점 (영상 시간)', o.fixes.filter(r => r.from || r.to || r.what).map((r, i) => `${i + 1}) ${span(r) || '(시간 미정)'}${r.what ? ' — ' + r.what : ''}`));
-    sec(L, '전체적으로 바꿀 점', [o.overall]);
-    sec(L, '참고 링크', links(o.fbRefs));
-    sec(L, '기타', [o.memo]);
-    return L.join('\n');
-  }
-  const EXAMPLE_FB = {
-    no: '01', title: 'Take to us', kind: '롱폼', file: '롱폼 3차', verdict: '조금만 고치면 돼요',
-    keep: '15초에 확 꺼지는 건 잘 반영됐어요. 16초쯤 가운데서 빵 터지는 건 너무 좋으니 빼지 마세요.',
-    fixes: [{ from: '0:00.000', to: '', what: '물결이 2초부터 나오는데, 0초부터 메인 신스에 맞춰 8박자로 나오게' }, { from: '0:13.250', to: '0:15.000', what: '라이저에 맞춰 가운데로 빨려 들어가듯 모였다가 15초에 빵' }, { from: '1:20.000', to: '', what: '공전하던 오브젝트가 조금 늦게 사라져요. 나무에 흡수되며 사라지게' }],
-    overall: '양옆에 무작위로 터지는 효과는 불꽃놀이보다 물의 파동처럼',
-    fbRefs: [], memo: '예시입니다(01번 롱폼 3차를 보고 실제로 보낸 피드백을 옮김). 보낼 때는 모두 지우고 새로 채워 주세요.'
-  };
   const shLen = (o, i) => { const a = toSec(o[`s${i}from`]), b = toSec(o[`s${i}to`]); return a == null || b == null ? null : Math.round((b - a) * 1000) / 1000; };
   const shDate = o => { const d = o.date ? new Date(o.date + 'T00:00:00') : null; return d && !isNaN(d) ? d : null; };
   const SH = { 1: { k: 'A', off: 1, need: '필수', where: '세 플랫폼' }, 2: { k: 'B', off: 2, need: '필수', where: '세 플랫폼' }, 3: { k: 'C', off: 0, need: '필수', where: '인스타·틱톡만' }, 4: { k: 'D', off: 3, need: '선택', where: '유튜브만' } };  // 12.01: C = 롱폼 날 인스타·틱톡 전용, D = 금요일 곡 월요일 유튜브
@@ -1291,7 +1303,7 @@ footer { padding-block: 2.2rem 3rem; color: var(--muted); font-size: .85rem; }
   const TABS = {
     req: { tab: $('#tab-req'), panel: $('#panel-req') },  // 하네스 복사만 (12.04)
     sh: { tab: $('#tab-sh'), panel: $('#panel-sh'), form: $('#shForm'), key: 'pran-shorts-v1', reps: [], build: buildSh, after: shAfter, ex: EXAMPLE_SH, label: '카톡에 붙여 넣을 쇼츠 구간 메시지 미리보기' },
-    fb: { tab: $('#tab-fb'), panel: $('#panel-fb'), form: $('#fbForm'), key: 'pran-feedback-v1', reps: ['fixes', 'fbRefs'], build: buildFb, ex: EXAMPLE_FB, label: '카톡에 붙여 넣을 피드백 메시지 미리보기' },
+    fb: { tab: $('#tab-fb'), panel: $('#panel-fb') },  // 하네스 복사만 (12.05)
   };
   function readAll(t) { const o = {}; new FormData(t.form).forEach((v, k) => { o[k] = String(v).trim(); }); t.reps.forEach(k => { o[k] = readRows(k); }); return o; }
   function update(name = cur) { const t = TABS[name]; if (!t.form) return; const o = readAll(t); if (t.after) t.after(o); store.set(t.key, o); if (name === cur) out.value = t.build(o); }
@@ -1330,9 +1342,10 @@ footer { padding-block: 2.2rem 3rem; color: var(--muted); font-size: .85rem; }
   document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => { addRow(b.dataset.add); update(); }));
   $('#copyMsg').addEventListener('click', () => copyText(out.value, $('#msgToast'), out));
   $('#copyAi').addEventListener('click', () => copyText($('#aiPrompt').value, $('#aiToast'), $('#aiPrompt')));
+  $('#copyFbAi').addEventListener('click', () => copyText($('#fbPrompt').value, $('#fbAiToast'), $('#fbPrompt')));
   $('#fillEx').addEventListener('click', () => { if (!TABS[cur].form) return; load(cur, TABS[cur].ex); $('#msgToast').textContent = '예시를 채웠습니다.'; });
   $('#resetForm').addEventListener('click', () => { if (!TABS[cur].form) return; load(cur, null); $('#msgToast').textContent = '모두 지웠습니다.'; });
-  load('sh', store.get(TABS.sh.key) || EXAMPLE_SH); load('fb', store.get(TABS.fb.key) || EXAMPLE_FB);
+  load('sh', store.get(TABS.sh.key) || EXAMPLE_SH);
   { const t0 = store.get(TABKEY); show(TABS[t0] ? t0 : 'req'); }
 
   // ---------- 체크리스트 ----------
