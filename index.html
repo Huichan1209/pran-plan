@@ -260,7 +260,7 @@ footer { padding-block: 2.2rem 3rem; color: var(--muted); font-size: .85rem; }
 </header>
 
 <nav class="toc" aria-label="목차"><div class="wrap">
-  <div class="toc-links"><a href="#summary">핵심 원칙</a><a href="#calendar">캘린더</a><a href="#flow">곡별 제작 흐름</a><a href="#wbs">WBS</a><a href="#audience">타깃층</a><a href="#global">국내→해외</a><a href="#goals">목표</a><a href="#revenue">예상 수익</a><a href="#rights">저작권·배급</a><a href="#business">사업 확장</a><a href="#live">라이브 방송</a><a href="#drive">드라이브</a><a href="#template">의뢰·피드백 템플릿</a><a href="#risks">리스크</a><a href="#thisweek">이번 주 할 일</a></div>
+  <div class="toc-links"><a href="#summary">핵심 원칙</a><a href="#calendar">캘린더</a><a href="#flow">곡별 제작 흐름</a><a href="#wbs">WBS</a><a href="#audience">타깃층</a><a href="#global">국내→해외</a><a href="#goals">목표</a><a href="#revenue">예상 수익</a><a href="#rights">저작권·배급</a><a href="#business">사업 확장</a><a href="#live">라이브 방송</a><a href="#drive">드라이브</a><a href="#template">의뢰·피드백 템플릿</a><a href="#risks">리스크</a><a href="#thisweek">이번 주 할 일</a><a href="#macrender">맥 렌더 설치</a></div>
   <button type="button" class="fold-all" id="foldAll" hidden>모두 펼치기</button>
 </div></nav>
 
@@ -1160,6 +1160,22 @@ footer { padding-block: 2.2rem 3rem; color: var(--muted); font-size: .85rem; }
     <label><input type="checkbox" data-k="c8"><span>12.08(화) 01번 롱폼(유튜브)·쇼츠C(인스타·틱톡), 12.09(수)·12.10(목) 쇼츠A·B(세 플랫폼) 예약 업로드</span><span class="tag own-o">운영</span></label>
     <label><input type="checkbox" data-k="c11"><span>01번 쇼츠C(12.08 인스타·틱톡 전용) 구간을 '쇼츠 구간' 탭으로 보내기 (비워 두면 Claude가 고름)</span><span class="tag own-f">친구</span></label>
   </div>
+  </div>
+  </details>
+</div></section>
+<section id="macrender"><div class="wrap">
+  <details class="fold">
+  <summary class="sec-head"><span class="label">16 · 친구용</span><h2>Mac Studio로 영상 렌더 돕기 (처음 한 번, 약 15분)</h2><span class="sec-desc">Claude Code는 지금처럼 우리 PC에서 돌고, 시간이 오래 걸리는 렌더만 친구의 Mac Studio에서 돌립니다. 아래 5단계만 해 주면 나머지 설치와 렌더는 우리가 원격으로 합니다.</span></summary>
+  <div class="fold-body">
+  <ol class="tpl-steps">
+    <li><b>Tailscale 설치</b>: App Store에서 <b>Tailscale</b>을 받아 설치하고, 구글이나 애플 계정으로 로그인합니다. 위쪽 메뉴 막대에 Tailscale 아이콘이 생기고 <b>Connected</b>로 뜨면 됩니다. 집 공유기 설정 없이 우리 PC와 맥을 안전하게 이어 주는 무료 앱입니다.</li>
+    <li><b>맥 공유 링크 만들기</b>: 브라우저에서 <code>login.tailscale.com</code>에 들어가 <b>Machines</b> 목록의 맥 오른쪽 <b>···</b> → <b>Share…</b> → <b>Copy share link</b>를 누릅니다. 복사된 링크는 5단계에서 카톡으로 보냅니다.</li>
+    <li><b>렌더 전용 계정 만들기</b>: <b>시스템 설정 → 사용자 및 그룹 → 사용자 추가</b>에서 종류는 <b>일반</b>(관리자 아님), 이름은 <code>pran-render</code>로 만들고 암호를 정합니다. 우리는 이 계정 안에서만 작업합니다.</li>
+    <li><b>원격 로그인 켜기</b>: <b>시스템 설정 → 일반 → 공유</b>에서 <b>원격 로그인</b>을 켜고, 옆의 ⓘ를 눌러 접근 허용을 <b>다음 사용자만</b>으로 바꾼 뒤 <code>pran-render</code>만 남깁니다.</li>
+    <li><b>잠자기 방지</b>: <b>시스템 설정 → 에너지</b>에서 <b>디스플레이가 꺼져 있을 때 자동으로 잠자기 방지</b>를 켭니다. 렌더 중에 맥이 잠들면 렌더가 멈춥니다.</li>
+    <li><b>카톡으로 보내기</b>: ① 2단계의 공유 링크, ② <code>pran-render</code> 암호, ③ 맥 칩 이름(<b>시스템 설정 → 일반 → 정보</b>의 '칩', 예: M2 Max)을 보내 주세요. 첫 접속 뒤 우리가 암호 대신 키 방식으로 바꾸니, 그 뒤에는 암호를 바꿔도 됩니다.</li>
+  </ol>
+  <p class="note info">친구 계정의 파일은 건드리지 않고, 프로그램도 <code>pran-render</code> 계정 안에만 설치합니다. 렌더 중에는 맥이 조금 느려질 수 있어 렌더 시작 전에 카톡으로 미리 알립니다. 그만두고 싶으면 4단계의 원격 로그인을 끄거나 Tailscale에서 공유를 지우면 바로 끊깁니다.</p>
   </div>
   </details>
 </div></section>
